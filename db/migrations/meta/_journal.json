@@ -36,6 +36,13 @@
       "when": 1797262096378,
       "tag": "0004_series_concept",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797263211377,
+      "tag": "0005_style_sample_asset",
+      "breakpoints": true
     }
   ]
 }

@@ -90,6 +90,7 @@ pnpm lint && pnpm typecheck && pnpm test
 |---|---|---|
 | 1–4 | Foundation: scaffold, schema, auth/RLS, LLM gateway | see above |
 | 5 | Series + Series Bible Builder | `/w/[slug]/series`, `lib/server/{series,bible}.ts`, `prompts/bible.*`, job `bible.generate` |
+| 6 | Style memory | `/w/[slug]/settings/style-memory`, `lib/server/style.ts`, `lib/style/chunker.ts`, jobs `style.ingest`, `style.revoke` |
 
 ### Series Bible Builder (prompt 5)
 
@@ -103,3 +104,17 @@ pnpm lint && pnpm typecheck && pnpm test
 * Saving (by a person or the chain) mirrors characters and glossary into their tables. A character
   removed from the bible is deleted unless a voice is cast for it.
 * "Apply fix" on a consistency issue regenerates the named section with the fix as its instruction.
+
+### Style memory (prompt 6)
+
+* Each upload batch first records a `consent_records` row (type `style_corpus`, workspace-only).
+  Files (PDF, DOCX, Fountain, TXT; 20 MB, 50 per batch) go straight to R2 with presigned PUT URLs.
+  **R2 needs a CORS rule** allowing `PUT` from your app origin with the `Content-Type` header.
+* `style.ingest` extracts text (unpdf, mammoth, a Fountain cleaner), splits scenes, packs
+  300–800-grapheme chunks from whole paragraphs and lines, classifies 20 chunks per cheap LLM call
+  (`prompts/style.classify`), embeds them (1536-d) and stores `style_samples`.
+* `retrieveStyleExamples()` (in `lib/server/style.ts`) filters by workspace and language, skips
+  revoked consents, ranks by cosine similarity with a small genre/scene-type boost and truncates to
+  600 graphemes. Later prompts (script drafting) use it.
+* Revoking a consent hides its samples immediately; the `style.revoke` job then deletes the samples
+  and files and writes `audit_log`.
