@@ -1,5 +1,6 @@
 import type { Job } from "pg-boss";
 import type { JobName } from "@/lib/server/jobs";
+import { bibleGenerate } from "./jobs/bible";
 import { healthPing } from "./jobs/health";
 
 export interface JobContext {
@@ -12,4 +13,5 @@ export type JobHandler<T = unknown, R = unknown> = (job: Job<T>, ctx: JobContext
 /** Every job name must have exactly one handler here. */
 export const handlers: Record<JobName, JobHandler<never>> = {
   "health.ping": healthPing,
+  "bible.generate": bibleGenerate,
 };

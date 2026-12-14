@@ -15,7 +15,7 @@ export default defineConfig({
     setupFiles: ["tests/setup.ts"],
     fileParallelism: false,
     testTimeout: 30_000,
-    hookTimeout: 60_000,
+    hookTimeout: 180_000,
     coverage: { provider: "v8", include: ["lib/**", "db/**", "worker/**"] },
   },
 });

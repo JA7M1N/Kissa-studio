@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageContext } from "@/lib/server/page";
 import { ROLE_LABELS } from "@/lib/authz";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +18,10 @@ export default async function WorkspaceHome({ params }: { params: Promise<{ slug
       <Card>
         <CardHeader>
           <CardTitle>Series</CardTitle>
-          <CardDescription>The writers&apos; room (bible, beats, scripts) arrives in Phase B.</CardDescription>
+          <CardDescription>
+            <Link className="underline" href={`/w/${slug}/series`}>Open the writers&apos; room</Link> to create a series
+            and build its bible.
+          </CardDescription>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           Your permissions: {capabilities.join(", ").replaceAll("_", " ")}.

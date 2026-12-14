@@ -19,6 +19,7 @@ export default async function WorkspaceLayout({
   const workspaces = await listWorkspacesForUser(user.id);
   const nav = [
     { href: `/w/${slug}`, label: "Home", show: true },
+    { href: `/w/${slug}/series`, label: "Series", show: true },
     { href: `/w/${slug}/settings/members`, label: "Members", show: can(member, "manage_members") },
     { href: `/w/${slug}/settings/billing`, label: "Billing", show: can(member, "manage_billing") },
   ];

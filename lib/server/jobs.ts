@@ -3,9 +3,10 @@ import { PgBoss, type SendOptions } from "pg-boss";
 import { env } from "./env";
 import { sql } from "./db";
 import { logger } from "./logger";
+import { AppError } from "./errors";
 
 /** All job names in one place so producers and the worker agree. */
-export const JOB_NAMES = ["health.ping"] as const;
+export const JOB_NAMES = ["health.ping", "bible.generate"] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
 export type JobState = "created" | "retry" | "active" | "completed" | "cancelled" | "failed";
@@ -16,6 +17,8 @@ export interface JobStatus {
   progress: number | null;
   output: unknown;
   error: unknown;
+  /** workspaceId from the job payload, used to authorise GET /api/jobs/:id. */
+  workspaceId: string | null;
 }
 
 const g = globalThis as unknown as { __kissaBoss?: Promise<PgBoss> };
@@ -40,10 +43,23 @@ export function boss(): Promise<PgBoss> {
 export async function enqueue<T extends object>(
   name: JobName,
   payload: T,
-  opts: SendOptions = {},
+  opts: SendOptions & { dedupeKey?: string } = {},
 ): Promise<string> {
+  const { dedupeKey, ...sendOpts } = opts;
   const b = await boss();
-  const id = await b.send(name, payload, { retryLimit: 2, retryBackoff: true, ...opts });
+  if (dedupeKey) {
+    const running = await sql()<{ id: string }[]>`
+      select id from pgboss.job
+      where name = ${name} and state in ('created', 'retry', 'active') and data->>'dedupeKey' = ${dedupeKey}
+      limit 1`;
+    if (running[0]) {
+      throw new AppError("CONFLICT", "This is already being generated. Wait for it to finish.", 409, {
+        job_id: running[0].id,
+      });
+    }
+  }
+  const data = dedupeKey ? { ...payload, dedupeKey } : payload;
+  const id = await b.send(name, data, { retryLimit: 2, retryBackoff: true, ...sendOpts });
   if (!id) throw new Error(`Job ${name} was not created (singleton/throttle?)`);
   return id;
 }
@@ -55,8 +71,9 @@ export async function enqueue<T extends object>(
 export async function getJob(id: string): Promise<JobStatus | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   await boss(); // ensures pgboss schema exists
-  const rows = await sql()<{ id: string; name: string; state: JobState; output: unknown }[]>`
-    select id, name, state::text as state, output from pgboss.job where id = ${id} limit 1`;
+  const rows = await sql()<{ id: string; name: string; state: JobState; output: unknown; workspace_id: string | null }[]>`
+    select id, name, state::text as state, output, data->>'workspaceId' as workspace_id
+    from pgboss.job where id = ${id} limit 1`;
   const row = rows[0];
   if (!row) return null;
   const prog = await sql()<{ progress: number }[]>`
@@ -69,6 +86,7 @@ export async function getJob(id: string): Promise<JobStatus | null> {
     progress: row.state === "completed" ? 100 : (prog[0]?.progress ?? null),
     output: failed ? null : row.output,
     error: failed ? row.output : null,
+    workspaceId: row.workspace_id,
   };
 }
 
