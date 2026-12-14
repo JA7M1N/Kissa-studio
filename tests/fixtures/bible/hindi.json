@@ -1,0 +1,49 @@
+{
+  "premise": {
+    "logline_options": [
+      "शादी की रात मरी नंदिनी अपनी सगाई की सुबह जागती है — और इस बार वह जानती है कि ज़हर किसने दिया।",
+      "दूसरा जन्म, पहली याद: नंदिनी को अपने ही परिवार से बदला लेना है, शादी से पहले।",
+      "मौत के बाद लौटी दुल्हन, जिसके पास सिर्फ़ सात दिन हैं।"
+    ],
+    "premise": "लखनऊ की नंदिनी शुक्ला शादी की रात ज़हर से मरती है और सात दिन पहले, अपनी सगाई की सुबह, जाग जाती है। उसे याद है कि ज़हर उसकी सौतेली बहन कविता ने दिया था। अब उसे बिना किसी को बताए सच साबित करना है।",
+    "hook_of_series": "पहले तीन सेकंड: लाल जोड़े में नंदिनी ज़मीन पर गिरती है — कट — वही नंदिनी सगाई की सुबह चीख कर जागती है।",
+    "tone": "तेज़, भावुक, बदले की मीठी संतुष्टि।"
+  },
+  "characters": {
+    "characters": [
+      { "name_native": "नंदिनी शुक्ला", "name_roman": "Nandini Shukla", "archetype": "Reborn avenger", "age": 25, "gender": "female", "want": "ज़हर देने वाले को बेनकाब करना", "need": "परिवार पर फिर से भरोसा करना सीखना", "secret": "वह भविष्य के सात दिन जानती है", "speech_style": "कम बोलती है, ताने में जवाब देती है, 'अच्छा जी?' कहती है", "catchphrase": "इस बार नहीं।", "relationships": [{ "to": "Kavita Shukla", "kind": "step-sister" }] },
+      { "name_native": "कविता शुक्ला", "name_roman": "Kavita Shukla", "archetype": "Smiling villain", "age": 27, "gender": "female", "want": "नंदिनी का रिश्ता अपने नाम करना", "need": "माँ का प्यार", "secret": "उसने ज़हर दिया था", "speech_style": "मीठी आवाज़, 'दीदी' कहकर तंज़", "catchphrase": null, "relationships": [{ "to": "Nandini Shukla", "kind": "step-sister" }] },
+      { "name_native": "आदित्य मिश्रा", "name_roman": "Aditya Mishra", "archetype": "Fiancé with a secret", "age": 29, "gender": "male", "want": "अपने पिता का कर्ज़ चुकाना", "need": "सच बोलना", "secret": "शादी दहेज़ के लिए तय हुई थी", "speech_style": "शांत, अंग्रेज़ी शब्द मिलाता है", "catchphrase": null, "relationships": [{ "to": "Nandini Shukla", "kind": "fiancé" }] },
+      { "name_native": "सुधा शुक्ला", "name_roman": "Sudha Shukla", "archetype": "Stepmother", "age": 50, "gender": "female", "want": "घर पर राज", "need": "माफ़ी", "secret": "पहली पत्नी की मौत का राज़", "speech_style": "हुक्म देती है, 'सुन लो' से शुरू", "catchphrase": null, "relationships": [{ "to": "Kavita Shukla", "kind": "mother" }] }
+    ]
+  },
+  "world_arc": {
+    "world_rules": ["नंदिनी के पास सिर्फ़ सात दिन की याद है; उसके बाद भविष्य बदल सकता है।", "पुनर्जन्म का राज़ किसी को बताया तो वह फिर मर जाएगी।"],
+    "acts": [
+      { "act": 1, "summary": "सगाई की सुबह से पहला सबूत। एपिसोड 10 पर आधा सच: ज़हर की शीशी मिलती है, पर लेबल पर नाम नहीं।", "episode_range_hint": "1-12" },
+      { "act": 2, "summary": "कविता के जाल, आदित्य पर शक।", "episode_range_hint": "13-30" },
+      { "act": 3, "summary": "सुधा का राज़ खुलता है।", "episode_range_hint": "31-48" },
+      { "act": 4, "summary": "शादी का मंडप, सबके सामने सच।", "episode_range_hint": "49-60" }
+    ],
+    "midpoint_reversal": "आदित्य ही नंदिनी का सबूत चुरा लेता है।",
+    "finale": "मंडप में कविता खुद ज़हर वाला गिलास उठा लेती है।"
+  },
+  "twists": {
+    "twists": [
+      { "id": "T1", "description": "ज़हर का गिलास किसी और के लिए था।", "reveal_episode_hint": 6, "setup_needed": "एपिसोड 2 में दो एक जैसे गिलास दिखें।" },
+      { "id": "T2", "description": "शीशी पर सुधा की उंगलियों के निशान।", "reveal_episode_hint": 10, "setup_needed": "एपिसोड 7 में सुधा दस्ताने पहनती है।" }
+    ]
+  },
+  "glossary": {
+    "glossary": [
+      { "term_native": "नंदिनी शुक्ला", "term_roman": "Nandini Shukla", "kind": "name", "do_not_translate": true },
+      { "term_native": "लखनऊ", "term_roman": "Lucknow", "kind": "place", "do_not_translate": true },
+      { "term_native": "इस बार नहीं।", "term_roman": "Is baar nahin.", "kind": "catchphrase", "do_not_translate": true }
+    ]
+  },
+  "consistency": {
+    "issues": [
+      { "section": "characters", "description": "Kavita is 27 in Characters but the premise calls her Nandini's younger sister.", "fix_suggestion": "Make Kavita 23 so she is younger than Nandini.", "severity": "medium" }
+    ]
+  }
+}

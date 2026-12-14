@@ -1,0 +1,112 @@
+{
+  "premise": {
+    "logline_options": [
+      "Ek gareeb delivery boy ko pata chalta hai ki woh Rajgarh ke shaahi parivaar ka asli waaris hai — aur usse maarne wale usi ghar mein baithe hain.",
+      "Jis mahal mein Arjun roz parcel deliver karta tha, wahi mahal uska hai — bas ek DNA report aur ek zinda gawaah ki doori par.",
+      "Insult, thappad, aur phir ek purani angoothi: delivery boy Arjun ki asli pehchaan khulte hi Rajgarh ka takht hil jaata hai."
+    ],
+    "premise": "Arjun Yadav, 24, Jaipur mein delivery karta hai aur maa ke ilaaj ke liye double shift lagata hai. Rajgarh Palace mein ek delivery ke dauraan Rani Sahiba uske haath ki angoothi dekh kar behosh ho jaati hain. Arjun ko pata chalta hai ki woh 24 saal pehle 'mara hua' bataya gaya waaris hai. Uska chacha Vikram, jo aaj takht chala raha hai, sach dabaane ke liye kuch bhi karega.",
+    "hook_of_series": "Ep 1 ke pehle 3 second: mahal ke gate par guard Arjun ko thappad maarta hai — aur andar se Rani Sahiba ki cheekh aati hai: 'Yeh angoothi tumhe kahan se mili?'",
+    "tone": "Fast, emotional, paisa-vasool payback; har episode mein ek chhota sa insaaf."
+  },
+  "characters": {
+    "characters": [
+      {
+        "name_native": "अर्जुन यादव",
+        "name_roman": "Arjun Yadav",
+        "archetype": "Hidden heir underdog",
+        "age": 24,
+        "gender": "male",
+        "want": "Maa ka operation karwana",
+        "need": "Apni pehchaan apnaana bina apne asli ghar ko bhoole",
+        "secret": "Bachpan mein mili angoothi uski maa ne chhupa ke rakhi thi",
+        "speech_style": "Seedhi, chhoti lines; 'bhaiya' aur 'sir ji' bolta hai; gussa aane par chup ho jaata hai",
+        "catchphrase": "Parcel late ho sakta hai, insaaf nahi.",
+        "relationships": [{ "to": "Vikram Singh Rathore", "kind": "uncle, enemy" }]
+      },
+      {
+        "name_native": "विक्रम सिंह राठौड़",
+        "name_roman": "Vikram Singh Rathore",
+        "archetype": "Usurper uncle",
+        "age": 52,
+        "gender": "male",
+        "want": "Takht aur company dono apne bete ke naam karna",
+        "need": "Apne bhai ki maut ka guilt maanna",
+        "secret": "Usne hi 24 saal pehle bachche ko gayab karwaya tha",
+        "speech_style": "Meetha zeher; English boardroom words, 'beta' bol kar dhamki deta hai",
+        "catchphrase": null,
+        "relationships": [{ "to": "Arjun Yadav", "kind": "nephew, enemy" }]
+      },
+      {
+        "name_native": "रानी गायत्री",
+        "name_roman": "Rani Gayatri",
+        "archetype": "Grieving queen mother",
+        "age": 58,
+        "gender": "female",
+        "want": "Apne bete ko wapas paana",
+        "need": "Vikram par andha bharosa todna",
+        "secret": "Use hamesha shak tha ki beta zinda hai",
+        "speech_style": "Shuddh Hindi, dheemi awaaz; 'hukum' aur 'kunwar' jaise shabd",
+        "catchphrase": null,
+        "relationships": [{ "to": "Arjun Yadav", "kind": "birth mother" }]
+      },
+      {
+        "name_native": "सावित्री यादव",
+        "name_roman": "Savitri Yadav",
+        "archetype": "Adoptive mother",
+        "age": 49,
+        "gender": "female",
+        "want": "Arjun ko sach se bachaana",
+        "need": "Sach bolne ki himmat",
+        "secret": "Woh mahal ki purani daai thi jo bachche ko le kar bhaagi",
+        "speech_style": "Gaon ki Hindi, 're' aur 'lalla' bolti hai",
+        "catchphrase": null,
+        "relationships": [{ "to": "Arjun Yadav", "kind": "adoptive mother" }]
+      },
+      {
+        "name_native": "मीरा राठौड़",
+        "name_roman": "Meera Rathore",
+        "archetype": "Rebel cousin, ally",
+        "age": 23,
+        "gender": "female",
+        "want": "Papa ke business se azaadi",
+        "need": "Apne pita ka asli chehra dekhna",
+        "secret": "Usne Vikram ke purane documents chhupa rakhe hain",
+        "speech_style": "Gen Z Hinglish, 'literally', 'bro', sentences 'na' par khatam",
+        "catchphrase": null,
+        "relationships": [{ "to": "Vikram Singh Rathore", "kind": "daughter" }]
+      }
+    ]
+  },
+  "world_arc": {
+    "world_rules": [
+      "Rajgarh ki gaddi sirf khoon ke waaris ko milti hai; DNA aur kul-devi ki angoothi dono maane jaate hain.",
+      "Mahal ke andar Vikram ke log har jagah hain; bahar ki police usse darti hai.",
+      "Ek delivery app ki rating hi Arjun ki roti hai; ek complaint aur naukri gayi."
+    ],
+    "acts": [
+      { "act": 1, "summary": "Angoothi, thappad aur pehla shak. Ep 10 par half-reveal: DNA report aati hai — 'match' — par naam fatt jaata hai.", "episode_range_hint": "1-12" },
+      { "act": 2, "summary": "Arjun mahal mein naukar ban kar ghusta hai, Meera se dosti, Vikram ke jaal.", "episode_range_hint": "13-30" },
+      { "act": 3, "summary": "Midpoint: Savitri ka sach; Arjun sab kuch kho deta hai.", "episode_range_hint": "31-48" },
+      { "act": 4, "summary": "Public reveal aur Vikram ka giraav.", "episode_range_hint": "49-60" }
+    ],
+    "midpoint_reversal": "Ep 30: Vikram saabit kar deta hai ki angoothi chori ki thi aur Arjun jail jaata hai.",
+    "finale": "Kul-devi mandir mein, puri riyasat ke saamne, Rani Gayatri Arjun ko 'kunwar' kehti hai."
+  },
+  "twists": {
+    "twists": [
+      { "id": "T1", "description": "Delivery ka address hi Arjun ka janm-sthaan hai.", "reveal_episode_hint": 5, "setup_needed": "Ep 1-2 mein Arjun ko mahal ka gate ajeeb tarah se jaana-pehchana lage." },
+      { "id": "T2", "description": "DNA report 'match' — par kiske saath, yeh page fatt gaya.", "reveal_episode_hint": 10, "setup_needed": "Ep 8 mein Meera chupke se sample leti hai." },
+      { "id": "T3", "description": "Savitri mahal ki daai thi.", "reveal_episode_hint": 30, "setup_needed": "Savitri ki purani photo mahal ke staff album mein." }
+    ]
+  },
+  "glossary": {
+    "glossary": [
+      { "term_native": "अर्जुन यादव", "term_roman": "Arjun Yadav", "kind": "name", "do_not_translate": true },
+      { "term_native": "राजगढ़", "term_roman": "Rajgarh", "kind": "place", "do_not_translate": true },
+      { "term_native": "कुल-देवी की अंगूठी", "term_roman": "kul-devi ki angoothi", "kind": "term", "do_not_translate": false },
+      { "term_native": "पार्सल लेट हो सकता है, इंसाफ़ नहीं।", "term_roman": "Parcel late ho sakta hai, insaaf nahi.", "kind": "catchphrase", "do_not_translate": true }
+    ]
+  },
+  "consistency": { "issues": [] }
+}

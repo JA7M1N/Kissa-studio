@@ -1,8 +1,8 @@
 # Kissa Studio
 
 AI writers' room and localization desk for Indian micro-drama studios. This repo holds
-**Phase A (Foundation, build prompts 1–4)**: scaffold, database, auth/workspaces/roles/RLS and the
-LLM gateway. Product context for agents is in [`CLAUDE.md`](./CLAUDE.md).
+Phase A (Foundation, build prompts 1–4) and the writers' room features listed under
+[Build progress](#build-progress). Product context for agents is in [`CLAUDE.md`](./CLAUDE.md).
 
 ## Stack
 
@@ -44,7 +44,7 @@ Vitest + Playwright · pnpm.
    pnpm worker    # job worker (watch mode)
    ```
 6. **Check**: `curl localhost:3000/api/health` → `{"ok":true,"db":true,"queue":true}`.
-   `pnpm jobs:ping` enqueues `health.ping` and prints a job id; `curl localhost:3000/api/jobs/<id>`
+   `pnpm jobs:ping` enqueues `health.ping` and prints a job id; `GET /api/jobs/<id>` (signed in; workspace jobs are visible only to members)
    → `{"state":"completed","progress":100,"output":{"ok":true},"error":null}`.
 
 ### Local Postgres without Supabase
@@ -83,3 +83,23 @@ pnpm lint && pnpm typecheck && pnpm test
   `text-embedding-3-small` price is marked unverified.
 * **Claude 5 family** rejects sampling parameters, so the Anthropic adapter never sends
   `temperature`; it uses `output_config.effort` and native JSON-schema output instead.
+
+## Build progress
+
+| Prompt | Feature | Where |
+|---|---|---|
+| 1–4 | Foundation: scaffold, schema, auth/RLS, LLM gateway | see above |
+| 5 | Series + Series Bible Builder | `/w/[slug]/series`, `lib/server/{series,bible}.ts`, `prompts/bible.*`, job `bible.generate` |
+
+### Series Bible Builder (prompt 5)
+
+* Create a series at `/w/[slug]/series/new` (concept in any language, genre + trope cards from
+  `lib/tropes.ts`, language and register controls, platform profile, content rules, optional
+  "adapt from format"). Regional languages (ta, te, kn, bn, mr) need the workspace flag
+  `settings.flags.regional_v1 = true`.
+* The bible chain (premise → characters → world_arc → twists → glossary → consistency) runs as the
+  pg-boss job `bible.generate`. Locked sections are skipped, and the lock is re-checked under a row
+  lock before each save, so a locked section is never overwritten. Each step logs to `llm_calls`.
+* Saving (by a person or the chain) mirrors characters and glossary into their tables. A character
+  removed from the bible is deleted unless a voice is cast for it.
+* "Apply fix" on a consistency issue regenerates the named section with the fix as its instruction.

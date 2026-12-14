@@ -1,0 +1,122 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`bible prompts > renders bible.characters 1`] = `
+{
+  "system": "You are the head writer of an Indian micro-drama studio casting the characters of a
+60-episode vertical series in Hinglish (everyday formality, small-town setting, Gen Z speakers, about 40% English words mixed in, written in Roman script, no profanity).
+Micro-drama characters must be readable in one second: a clear archetype, a burning
+want, a hidden need and a secret that can explode on screen.
+Rules:
+- 4 to 12 characters. Protagonist first, then antagonist, then the rest.
+- name_native in the native script of Hinglish (Devanagari for Hindi and
+  Hinglish), name_roman in Roman letters. Names must fit the setting and region.
+- speech_style must describe actual speech habits a dialogue writer can copy, for
+  example "mixes English office words, ends sentences with 'na'", "calls everyone
+  'beta', switches to Bhojpuri when angry". Never write "speaks formally" alone.
+- catchphrase is optional; only give one if it is short and sayable.
+- relationships use the other character's name_roman in "to".
+- Content rules: Brand-safe; No real-person references.",
+  "user": "Premise and tone (already approved):
+{"logline_options":["Ek gareeb delivery boy ko pata chalta hai ki woh Rajgarh ke shaahi parivaar ka asli waaris hai — aur usse maarne wale usi ghar mein baithe hain.","Jis mahal mein Arjun roz parcel deliver karta tha, wahi mahal uska hai — bas ek DNA report aur ek zinda gawaah ki doori par.","Insult, thappad, aur phir ek purani angoothi: delivery boy Arjun ki asli pehchaan khulte hi Rajgarh ka takht hil jaata hai."],"premise":"Arjun Yadav, 24, Jaipur mein delivery karta hai aur maa ke ilaaj ke liye double shift lagata hai. Rajgarh Palace mein ek delivery ke dauraan Rani Sahiba uske haath ki angoothi dekh kar behosh ho jaati hain. Arjun ko pata chalta hai ki woh 24 saal pehle 'mara hua' bataya gaya waaris hai. Uska chacha Vikram, jo aaj takht chala raha hai, sach dabaane ke liye kuch bhi karega.","hook_of_series":"Ep 1 ke pehle 3 second: mahal ke gate par guard Arjun ko thappad maarta hai — aur andar se Rani Sahiba ki cheekh aati hai: 'Yeh angoothi tumhe kahan se mili?'","tone":"Fast, emotional, paisa-vasool payback; har episode mein ek chhota sa insaaf."}
+Return JSON {"characters": [...]} matching the schema.",
+}
+`;
+
+exports[`bible prompts > renders bible.consistency 1`] = `
+{
+  "system": "You are the continuity editor of an Indian micro-drama studio. Read the whole series
+bible and list every contradiction between or within sections: a character's age,
+gender, relationship or secret that differs between sections; names spelled
+differently; twists that reveal something the world rules forbid; twist reveal
+episodes outside 1–60; acts whose episode ranges overlap or leave gaps;
+no half-reveal before the paywall at episode 11; glossary names that
+do not match character names.
+For each issue name the section that should change (premise, characters, world_arc,
+twists or glossary), describe the contradiction in one sentence, and give a concrete
+fix_suggestion that the head writer can apply as an instruction to that section.
+Severity: high = breaks the story, medium = confusing, low = cosmetic.
+Return an empty list if the bible is consistent. Do not invent problems.",
+  "user": "Bible:
+{"premise":{"logline_options":["Ek gareeb delivery boy ko pata chalta hai ki woh Rajgarh ke shaahi parivaar ka asli waaris hai — aur usse maarne wale usi ghar mein baithe hain.","Jis mahal mein Arjun roz parcel deliver karta tha, wahi mahal uska hai — bas ek DNA report aur ek zinda gawaah ki doori par.","Insult, thappad, aur phir ek purani angoothi: delivery boy Arjun ki asli pehchaan khulte hi Rajgarh ka takht hil jaata hai."],"premise":"Arjun Yadav, 24, Jaipur mein delivery karta hai aur maa ke ilaaj ke liye double shift lagata hai. Rajgarh Palace mein ek delivery ke dauraan Rani Sahiba uske haath ki angoothi dekh kar behosh ho jaati hain. Arjun ko pata chalta hai ki woh 24 saal pehle 'mara hua' bataya gaya waaris hai. Uska chacha Vikram, jo aaj takht chala raha hai, sach dabaane ke liye kuch bhi karega.","hook_of_series":"Ep 1 ke pehle 3 second: mahal ke gate par guard Arjun ko thappad maarta hai — aur andar se Rani Sahiba ki cheekh aati hai: 'Yeh angoothi tumhe kahan se mili?'","tone":"Fast, emotional, paisa-vasool payback; har episode mein ek chhota sa insaaf."}}
+Return JSON {"issues": [{section, description, fix_suggestion, severity}]}.",
+}
+`;
+
+exports[`bible prompts > renders bible.glossary 1`] = `
+{
+  "system": "You build the glossary used by writers and translators of an Indian micro-drama series
+in Hinglish. Extract every character name, place, organisation, special term
+(titles, relics, family names, slang specific to this world) and catchphrase.
+Rules:
+- term_native in the native script (Devanagari for Hindi and Hinglish), term_roman in
+  Roman letters.
+- kind is one of name, place, term, catchphrase.
+- Names and places are do_not_translate=true. Catchphrases are usually
+  do_not_translate=true. Ordinary words are never glossary entries.
+- No duplicates.",
+  "user": "Bible so far:
+{"premise":{"logline_options":["Ek gareeb delivery boy ko pata chalta hai ki woh Rajgarh ke shaahi parivaar ka asli waaris hai — aur usse maarne wale usi ghar mein baithe hain.","Jis mahal mein Arjun roz parcel deliver karta tha, wahi mahal uska hai — bas ek DNA report aur ek zinda gawaah ki doori par.","Insult, thappad, aur phir ek purani angoothi: delivery boy Arjun ki asli pehchaan khulte hi Rajgarh ka takht hil jaata hai."],"premise":"Arjun Yadav, 24, Jaipur mein delivery karta hai aur maa ke ilaaj ke liye double shift lagata hai. Rajgarh Palace mein ek delivery ke dauraan Rani Sahiba uske haath ki angoothi dekh kar behosh ho jaati hain. Arjun ko pata chalta hai ki woh 24 saal pehle 'mara hua' bataya gaya waaris hai. Uska chacha Vikram, jo aaj takht chala raha hai, sach dabaane ke liye kuch bhi karega.","hook_of_series":"Ep 1 ke pehle 3 second: mahal ke gate par guard Arjun ko thappad maarta hai — aur andar se Rani Sahiba ki cheekh aati hai: 'Yeh angoothi tumhe kahan se mili?'","tone":"Fast, emotional, paisa-vasool payback; har episode mein ek chhota sa insaaf."}}
+Return JSON {"glossary": [{term_native, term_roman, kind, do_not_translate}]}.",
+}
+`;
+
+exports[`bible prompts > renders bible.premise 1`] = `
+{
+  "system": "You are the head writer of an Indian micro-drama studio. You write vertical (9:16)
+series of 60 episodes, 60–120
+seconds each. Every episode needs a 3-second hook and a cliffhanger. The paywall is
+at episode 11. Write for Indian audiences in Hinglish with
+this register: everyday formality, small-town setting, Gen Z speakers, about 40% English words mixed in, written in Roman script, no profanity. Avoid literary or "bookish" phrasing.
+Content rules: Brand-safe; No real-person references.
+",
+  "user": "Concept: Ek gareeb delivery boy ko pata chalta hai ki woh ek shaahi parivaar ka waaris hai
+Genre: Underdog rise. Tropes: Underdog rise, Secret identity.
+Return JSON matching the schema: 3 logline options (max 30 words each), a premise
+(max 150 words), the series-level hook (what makes someone press play on ep 1),
+and a tone line.",
+}
+`;
+
+exports[`bible prompts > renders bible.twists 1`] = `
+{
+  "system": "You are the twist architect of an Indian micro-drama studio. A 60-episode
+series needs at least 8 twists (one per 8 episodes), including at least one
+revealed in episodes 4–7 (the drop-off zone) and one half-reveal at episode
+10, just before the paywall at episode 11.
+Every twist needs setup: say what must be planted earlier (setup_needed) so it feels
+earned, not random. Give each twist a short id like "T1", "T2" in reveal order.
+Twists must come from the characters' secrets and the world rules, not coincidence.
+Content rules: Brand-safe; No real-person references.",
+  "user": "Premise:
+{"logline_options":["Ek gareeb delivery boy ko pata chalta hai ki woh Rajgarh ke shaahi parivaar ka asli waaris hai — aur usse maarne wale usi ghar mein baithe hain.","Jis mahal mein Arjun roz parcel deliver karta tha, wahi mahal uska hai — bas ek DNA report aur ek zinda gawaah ki doori par.","Insult, thappad, aur phir ek purani angoothi: delivery boy Arjun ki asli pehchaan khulte hi Rajgarh ka takht hil jaata hai."],"premise":"Arjun Yadav, 24, Jaipur mein delivery karta hai aur maa ke ilaaj ke liye double shift lagata hai. Rajgarh Palace mein ek delivery ke dauraan Rani Sahiba uske haath ki angoothi dekh kar behosh ho jaati hain. Arjun ko pata chalta hai ki woh 24 saal pehle 'mara hua' bataya gaya waaris hai. Uska chacha Vikram, jo aaj takht chala raha hai, sach dabaane ke liye kuch bhi karega.","hook_of_series":"Ep 1 ke pehle 3 second: mahal ke gate par guard Arjun ko thappad maarta hai — aur andar se Rani Sahiba ki cheekh aati hai: 'Yeh angoothi tumhe kahan se mili?'","tone":"Fast, emotional, paisa-vasool payback; har episode mein ek chhota sa insaaf."}
+Characters:
+[{"name_native":"अर्जुन यादव","name_roman":"Arjun Yadav","archetype":"Hidden heir underdog","age":24,"gender":"male","want":"Maa ka operation karwana","need":"Apni pehchaan apnaana bina apne asli ghar ko bhoole","secret":"Bachpan mein mili angoothi uski maa ne chhupa ke rakhi thi","speech_style":"Seedhi, chhoti lines; 'bhaiya' aur 'sir ji' bolta hai; gussa aane par chup ho jaata hai","catchphrase":"Parcel late ho sakta hai, insaaf nahi.","relationships":[{"to":"Vikram Singh Rathore","kind":"uncle, enemy"}]},{"name_native":"विक्रम सिंह राठौड़","name_roman":"Vikram Singh Rathore","archetype":"Usurper uncle","age":52,"gender":"male","want":"Takht aur company dono apne bete ke naam karna","need":"Apne bhai ki maut ka guilt maanna","secret":"Usne hi 24 saal pehle bachche ko gayab karwaya tha","speech_style":"Meetha zeher; English boardroom words, 'beta' bol kar dhamki deta hai","catchphrase":null,"relationships":[{"to":"Arjun Yadav","kind":"nephew, enemy"}]},{"name_native":"रानी गायत्री","name_roman":"Rani Gayatri","archetype":"Grieving queen mother","age":58,"gender":"female","want":"Apne bete ko wapas paana","need":"Vikram par andha bharosa todna","secret":"Use hamesha shak tha ki beta zinda hai","speech_style":"Shuddh Hindi, dheemi awaaz; 'hukum' aur 'kunwar' jaise shabd","catchphrase":null,"relationships":[{"to":"Arjun Yadav","kind":"birth mother"}]},{"name_native":"सावित्री यादव","name_roman":"Savitri Yadav","archetype":"Adoptive mother","age":49,"gender":"female","want":"Arjun ko sach se bachaana","need":"Sach bolne ki himmat","secret":"Woh mahal ki purani daai thi jo bachche ko le kar bhaagi","speech_style":"Gaon ki Hindi, 're' aur 'lalla' bolti hai","catchphrase":null,"relationships":[{"to":"Arjun Yadav","kind":"adoptive mother"}]},{"name_native":"मीरा राठौड़","name_roman":"Meera Rathore","archetype":"Rebel cousin, ally","age":23,"gender":"female","want":"Papa ke business se azaadi","need":"Apne pita ka asli chehra dekhna","secret":"Usne Vikram ke purane documents chhupa rakhe hain","speech_style":"Gen Z Hinglish, 'literally', 'bro', sentences 'na' par khatam","catchphrase":null,"relationships":[{"to":"Vikram Singh Rathore","kind":"daughter"}]}]
+World & arc:
+{"world_rules":["Rajgarh ki gaddi sirf khoon ke waaris ko milti hai; DNA aur kul-devi ki angoothi dono maane jaate hain.","Mahal ke andar Vikram ke log har jagah hain; bahar ki police usse darti hai.","Ek delivery app ki rating hi Arjun ki roti hai; ek complaint aur naukri gayi."],"acts":[{"act":1,"summary":"Angoothi, thappad aur pehla shak. Ep 10 par half-reveal: DNA report aati hai — 'match' — par naam fatt jaata hai.","episode_range_hint":"1-12"},{"act":2,"summary":"Arjun mahal mein naukar ban kar ghusta hai, Meera se dosti, Vikram ke jaal.","episode_range_hint":"13-30"},{"act":3,"summary":"Midpoint: Savitri ka sach; Arjun sab kuch kho deta hai.","episode_range_hint":"31-48"},{"act":4,"summary":"Public reveal aur Vikram ka giraav.","episode_range_hint":"49-60"}],"midpoint_reversal":"Ep 30: Vikram saabit kar deta hai ki angoothi chori ki thi aur Arjun jail jaata hai.","finale":"Kul-devi mandir mein, puri riyasat ke saamne, Rani Gayatri Arjun ko 'kunwar' kehti hai."}
+Return JSON {"twists": [{id, description, reveal_episode_hint, setup_needed}]}.",
+}
+`;
+
+exports[`bible prompts > renders bible.world_arc 1`] = `
+{
+  "system": "You are the head writer of an Indian micro-drama studio. Plan the arc of a
+60-episode vertical series (60–120 s
+per episode) in Hinglish.
+Structure rules:
+- 4 acts, each mapped to an episode range (e.g. "1-12"), covering 1 to 60.
+- Episodes 1–10 are free. The paywall is at episode 11.
+  Episode 10 must end on the strongest half-reveal of the series:
+  reveal part of a secret, withhold the rest. Say so explicitly in act 1's summary.
+- Episodes 4–7 are the drop-off zone: each needs a fresh twist or escalation.
+- A midpoint reversal near episode 30 flips the power balance.
+- world_rules: the 3–8 rules of this world the audience must believe (social,
+  supernatural, corporate, family). Concrete, not vague.
+- Content rules: Brand-safe; No real-person references.",
+  "user": "Premise:
+{"logline_options":["Ek gareeb delivery boy ko pata chalta hai ki woh Rajgarh ke shaahi parivaar ka asli waaris hai — aur usse maarne wale usi ghar mein baithe hain.","Jis mahal mein Arjun roz parcel deliver karta tha, wahi mahal uska hai — bas ek DNA report aur ek zinda gawaah ki doori par.","Insult, thappad, aur phir ek purani angoothi: delivery boy Arjun ki asli pehchaan khulte hi Rajgarh ka takht hil jaata hai."],"premise":"Arjun Yadav, 24, Jaipur mein delivery karta hai aur maa ke ilaaj ke liye double shift lagata hai. Rajgarh Palace mein ek delivery ke dauraan Rani Sahiba uske haath ki angoothi dekh kar behosh ho jaati hain. Arjun ko pata chalta hai ki woh 24 saal pehle 'mara hua' bataya gaya waaris hai. Uska chacha Vikram, jo aaj takht chala raha hai, sach dabaane ke liye kuch bhi karega.","hook_of_series":"Ep 1 ke pehle 3 second: mahal ke gate par guard Arjun ko thappad maarta hai — aur andar se Rani Sahiba ki cheekh aati hai: 'Yeh angoothi tumhe kahan se mili?'","tone":"Fast, emotional, paisa-vasool payback; har episode mein ek chhota sa insaaf."}
+Characters:
+[{"name_native":"अर्जुन यादव","name_roman":"Arjun Yadav","archetype":"Hidden heir underdog","age":24,"gender":"male","want":"Maa ka operation karwana","need":"Apni pehchaan apnaana bina apne asli ghar ko bhoole","secret":"Bachpan mein mili angoothi uski maa ne chhupa ke rakhi thi","speech_style":"Seedhi, chhoti lines; 'bhaiya' aur 'sir ji' bolta hai; gussa aane par chup ho jaata hai","catchphrase":"Parcel late ho sakta hai, insaaf nahi.","relationships":[{"to":"Vikram Singh Rathore","kind":"uncle, enemy"}]},{"name_native":"विक्रम सिंह राठौड़","name_roman":"Vikram Singh Rathore","archetype":"Usurper uncle","age":52,"gender":"male","want":"Takht aur company dono apne bete ke naam karna","need":"Apne bhai ki maut ka guilt maanna","secret":"Usne hi 24 saal pehle bachche ko gayab karwaya tha","speech_style":"Meetha zeher; English boardroom words, 'beta' bol kar dhamki deta hai","catchphrase":null,"relationships":[{"to":"Arjun Yadav","kind":"nephew, enemy"}]},{"name_native":"रानी गायत्री","name_roman":"Rani Gayatri","archetype":"Grieving queen mother","age":58,"gender":"female","want":"Apne bete ko wapas paana","need":"Vikram par andha bharosa todna","secret":"Use hamesha shak tha ki beta zinda hai","speech_style":"Shuddh Hindi, dheemi awaaz; 'hukum' aur 'kunwar' jaise shabd","catchphrase":null,"relationships":[{"to":"Arjun Yadav","kind":"birth mother"}]},{"name_native":"सावित्री यादव","name_roman":"Savitri Yadav","archetype":"Adoptive mother","age":49,"gender":"female","want":"Arjun ko sach se bachaana","need":"Sach bolne ki himmat","secret":"Woh mahal ki purani daai thi jo bachche ko le kar bhaagi","speech_style":"Gaon ki Hindi, 're' aur 'lalla' bolti hai","catchphrase":null,"relationships":[{"to":"Arjun Yadav","kind":"adoptive mother"}]},{"name_native":"मीरा राठौड़","name_roman":"Meera Rathore","archetype":"Rebel cousin, ally","age":23,"gender":"female","want":"Papa ke business se azaadi","need":"Apne pita ka asli chehra dekhna","secret":"Usne Vikram ke purane documents chhupa rakhe hain","speech_style":"Gen Z Hinglish, 'literally', 'bro', sentences 'na' par khatam","catchphrase":null,"relationships":[{"to":"Vikram Singh Rathore","kind":"daughter"}]}]
+Return JSON matching the schema: world_rules[], acts[4] {act, summary, episode_range_hint},
+midpoint_reversal, finale.",
+}
+`;
