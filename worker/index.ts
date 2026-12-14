@@ -1,0 +1,59 @@
+/**
+ * Kissa Studio job worker. Run with `pnpm worker` (dev, watch) or `pnpm worker:start`.
+ * Uses the react-server export condition so lib/server modules (which import "server-only")
+ * load outside Next.js.
+ */
+import { PgBoss } from "pg-boss";
+import { env } from "@/lib/server/env";
+import { sql } from "@/lib/server/db";
+import { JOB_NAMES } from "@/lib/server/jobs";
+import { logger } from "@/lib/log";
+import { handlers, type JobContext } from "./registry";
+
+async function main() {
+  const e = env(); // fail fast on bad env
+  const boss = new PgBoss(e.DATABASE_URL);
+  boss.on("error", (err) => logger.error({ err }, "pg-boss error"));
+  await boss.start();
+
+  for (const name of JOB_NAMES) {
+    await boss.createQueue(name);
+    const handler = handlers[name];
+    await boss.work(name, { batchSize: 1 }, async (jobs) => {
+      const job = jobs[0];
+      const ctx: JobContext = {
+        progress: async (pct) => {
+          const p = Math.max(0, Math.min(100, Math.round(pct)));
+          await sql()`insert into job_progress (job_id, progress) values (${job.id}, ${p})
+            on conflict (job_id) do update set progress = excluded.progress, updated_at = now()`;
+        },
+      };
+      const started = Date.now();
+      try {
+        const result = await handler(job as never, ctx);
+        logger.info({ job: name, jobId: job.id, ms: Date.now() - started }, "job completed");
+        return result;
+      } catch (err) {
+        logger.error({ err, job: name, jobId: job.id }, "job failed");
+        throw err;
+      }
+    });
+    logger.info({ queue: name }, "worker registered");
+  }
+
+  const shutdown = async (signal: string) => {
+    logger.info({ signal }, "worker shutting down");
+    await boss.stop({ graceful: true, timeout: 20_000 });
+    await sql().end({ timeout: 5 });
+    process.exit(0);
+  };
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  logger.info("worker started");
+}
+
+main().catch((err) => {
+  // EnvError messages are already readable; print them plainly.
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

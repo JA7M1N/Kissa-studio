@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { pageContext } from "@/lib/server/page";
+import { listWorkspacesForUser } from "@/lib/server/workspaces";
+import { can } from "@/lib/authz";
+import { WorkspaceSwitcher } from "@/components/app/workspace-switcher";
+import { Button } from "@/components/ui/button";
+
+export const dynamic = "force-dynamic";
+
+export default async function WorkspaceLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { user, workspace, member } = await pageContext(slug);
+  const workspaces = await listWorkspacesForUser(user.id);
+  const nav = [
+    { href: `/w/${slug}`, label: "Home", show: true },
+    { href: `/w/${slug}/settings/members`, label: "Members", show: can(member, "manage_members") },
+    { href: `/w/${slug}/settings/billing`, label: "Billing", show: can(member, "manage_billing") },
+  ];
+  return (
+    <div className="min-h-screen">
+      <header className="flex h-14 items-center gap-4 border-b px-4">
+        <Link href={`/w/${slug}`} className="text-sm font-bold tracking-tight">Kissa</Link>
+        <WorkspaceSwitcher current={{ slug, name: workspace.name }} workspaces={workspaces} />
+        <nav className="flex gap-1">
+          {nav.filter((n) => n.show).map((n) => (
+            <Button key={n.href} asChild variant="ghost" size="sm">
+              <Link href={n.href}>{n.label}</Link>
+            </Button>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-3 text-sm text-muted-foreground">
+          <span>{user.email ?? user.phone}</span>
+          <form action="/logout" method="post">
+            <Button size="sm" variant="outline" type="submit">Sign out</Button>
+          </form>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl p-6">{children}</main>
+    </div>
+  );
+}

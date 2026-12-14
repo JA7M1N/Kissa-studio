@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kissa Studio
 
-## Getting Started
+AI writers' room and localization desk for Indian micro-drama studios. This repo holds
+**Phase A (Foundation, build prompts 1–4)**: scaffold, database, auth/workspaces/roles/RLS and the
+LLM gateway. Product context for agents is in [`CLAUDE.md`](./CLAUDE.md).
 
-First, run the development server:
+## Stack
+
+Next.js 15 (App Router, TypeScript strict, Tailwind v4, shadcn/ui) · Supabase (Postgres in
+Mumbai, Auth, Storage, Realtime) · Drizzle ORM + drizzle-kit · Zod · pgvector · pg-boss worker ·
+Vitest + Playwright · pnpm.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `app/` | Routes. `(app)/` is the signed-in area (`/w/[slug]`, `/onboarding`). |
+| `lib/` | Client-safe code (`text.ts` Unicode utils, `authz.ts` roles/capabilities). |
+| `lib/server/` | Server-only code (`import "server-only"`): env, db, jobs, authz, audit, workspaces, `llm/`. |
+| `db/` | `schema.ts`, `types.ts`, `migrations/`, `migrate.ts`, `seed.ts`. |
+| `prompts/` | Versioned prompt templates: `prompts/<feature>/v<N>.md` with YAML front-matter. |
+| `config/llm-pricing.json` | Per-model prices for cost logging (editable without deploy). |
+| `worker/` | pg-boss job processors (`pnpm worker`). |
+| `tests/` | `unit/`, `integration/` (need Postgres), `e2e/` (Playwright + Supabase). |
+
+## Setup
+
+1. **Node 22 + pnpm 10**: `corepack enable && pnpm install`.
+2. **Supabase project** (region `ap-south-1` Mumbai). In Auth → Providers enable Email (magic
+   link), Phone (SMS provider such as MSG91/Twilio) and Google. Add
+   `http://localhost:3000/auth/callback` (and your prod URL) to the redirect allow-list.
+   Enable the `vector` extension (Database → Extensions) or let the first migration do it.
+3. **Environment**: `cp .env.example .env.local` and fill it in. The web server and worker refuse
+   to start and list every missing variable if a required key is absent.
+4. **Migrate and seed**:
+   ```bash
+   pnpm db:migrate          # applies db/migrations (extensions, schema, auth FKs, RLS)
+   SEED_EMAIL=you@studio.in pnpm db:seed   # Demo Studio + owner + 2 platform profiles (idempotent)
+   ```
+   After changing `db/schema.ts`: `pnpm db:generate` then `pnpm db:migrate`.
+5. **Run** in two terminals:
+   ```bash
+   pnpm dev       # http://localhost:3000
+   pnpm worker    # job worker (watch mode)
+   ```
+6. **Check**: `curl localhost:3000/api/health` → `{"ok":true,"db":true,"queue":true}`.
+   `pnpm jobs:ping` enqueues `health.ping` and prints a job id; `curl localhost:3000/api/jobs/<id>`
+   → `{"state":"completed","progress":100,"output":{"ok":true},"error":null}`.
+
+### Local Postgres without Supabase
+
+Migrations create a minimal `auth` schema, `auth.uid()` and the `anon`/`authenticated`/
+`service_role` roles when they don't exist, so schema, RLS and service tests run on plain
+Postgres 16 with pgvector. Sign-in itself needs Supabase (`supabase start` works too).
+
+## Tests
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm lint && pnpm typecheck && pnpm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+* Integration tests use `TEST_DATABASE_URL` (put it in `.env.test.local`); they are skipped
+  when it is unset. They wipe that database, so never point it at real data.
+* `RUN_LIVE_LLM=1 pnpm test tests/integration/llm-live` calls each real provider with a
+  tiny prompt (needs real keys in `.env.local`).
+* `E2E_SUPABASE=1 pnpm test:e2e` runs sign-up → workspace → invite → accept against Supabase.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key decisions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+* **Auth & roles**: Supabase Auth (magic link, Google, phone OTP). The server checks roles in
+  code (`lib/server/authz.ts`, `lib/authz.ts` capability map) and writes `audit_log` for every
+  membership change. RLS (`db/migrations/0003_rls.sql`) gives members read-only access to their
+  own workspace's rows; all writes go through the server. Non-members get 404, members without
+  a capability get 403.
+* **LLM gateway** (`lib/server/llm`): one entry point (`gateway()`) for Claude, GPT, Gemini and
+  Sarvam. Routes per feature and language live in `routing.ts` and can be overridden per
+  workspace (`settings.routing`). Each call is budget-checked (default ₹2,000/month for trial),
+  falls back across providers, retries once with a "fix your JSON" message on schema failures,
+  NFC-normalises output and logs every attempt to `llm_calls` with cost in paise. Vendor SDKs
+  are only imported inside `lib/server/llm` (a unit test enforces this).
+* **Model names and prices** were checked on 14 Dec 2026 and live in `routing.ts` and
+  `config/llm-pricing.json`. Sarvam and Gemini Flash prices are introductory until 31 Dec 2026;
+  `text-embedding-3-small` price is marked unverified.
+* **Claude 5 family** rejects sampling parameters, so the Anthropic adapter never sends
+  `temperature`; it uses `output_config.effort` and native JSON-schema output instead.

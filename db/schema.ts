@@ -1,0 +1,742 @@
+/**
+ * Kissa Studio data model (Drizzle). Conventions:
+ * - uuid pk default gen_random_uuid(); created_at/updated_at timestamptz (UTC).
+ * - Money in integer paise; durations in integer ms.
+ * - user ids reference Supabase auth.users (FKs added in a SQL migration because
+ *   the auth schema is owned by Supabase).
+ * - RLS policies live in SQL migrations (see db/migrations/*_rls.sql).
+ */
+import { sql } from "drizzle-orm";
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  vector,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
+
+// ---------------------------------------------------------------------------
+// Shared column helpers
+// ---------------------------------------------------------------------------
+const id = () => uuid("id").primaryKey().defaultRandom();
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+const ts = (name: string) => timestamp(name, { withTimezone: true });
+const base = () => ({ id: id(), created_at: createdAt(), updated_at: updatedAt() });
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+export const roleEnum = pgEnum("member_role", [
+  "owner",
+  "admin",
+  "head_writer",
+  "writer",
+  "localization",
+  "reviewer",
+  "viewer",
+]);
+export const seriesStatusEnum = pgEnum("series_status", [
+  "draft",
+  "writing",
+  "review",
+  "approved",
+  "localizing",
+  "delivered",
+]);
+export const glossaryKindEnum = pgEnum("glossary_kind", ["name", "place", "term", "catchphrase"]);
+export const episodeStatusEnum = pgEnum("episode_status", [
+  "planned",
+  "drafting",
+  "draft",
+  "in_review",
+  "approved",
+]);
+export const scriptSourceEnum = pgEnum("script_source", ["human", "ai", "mixed"]);
+export const evalTargetEnum = pgEnum("eval_target", ["beat", "episode", "series"]);
+export const consentTypeEnum = pgEnum("consent_type", [
+  "voice",
+  "likeness",
+  "style_corpus",
+  "writer_ip",
+]);
+export const localizationStatusEnum = pgEnum("localization_status", [
+  "translating",
+  "reviewing",
+  "casting",
+  "dubbing",
+  "qa",
+  "delivered",
+]);
+export const lineStatusEnum = pgEnum("translated_line_status", [
+  "draft",
+  "approved",
+  "edited",
+  "flagged",
+]);
+export const voiceProviderEnum = pgEnum("voice_provider", ["sarvam", "navana", "elevenlabs"]);
+export const assetKindEnum = pgEnum("media_asset_kind", [
+  "video",
+  "mne",
+  "dialogue_stem",
+  "mix",
+  "srt",
+  "pdf",
+  "fountain",
+  "xlsx",
+  "zip",
+  "voice_sample",
+  "consent_doc",
+  "other",
+]);
+export const takedownStatusEnum = pgEnum("takedown_status", ["open", "actioned", "rejected"]);
+export const llmCallStatusEnum = pgEnum("llm_call_status", ["ok", "error", "fallback"]);
+export const creditReasonEnum = pgEnum("credit_reason", [
+  "purchase",
+  "plan_grant",
+  "usage",
+  "refund",
+  "adjustment",
+]);
+
+// ---------------------------------------------------------------------------
+// Workspaces & membership
+// ---------------------------------------------------------------------------
+export type WorkspaceSettings = {
+  flags?: Record<string, boolean>;
+  routing?: Record<string, Array<{ provider: string; model: string }>>;
+  default_language?: string;
+  monthly_llm_budget_paise?: number;
+  studio_type?: "production_house" | "regional_studio" | "agency" | "freelance_writer";
+  speech_rates?: Record<string, number>;
+};
+
+export const workspaces = pgTable("workspaces", {
+  ...base(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  plan: text("plan").notNull().default("trial"),
+  settings: jsonb("settings").$type<WorkspaceSettings>().notNull().default({}),
+  credit_balance_ms: bigint("credit_balance_ms", { mode: "number" }).notNull().default(0),
+  gstin: text("gstin"),
+});
+
+export const members = pgTable(
+  "members",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    user_id: uuid("user_id").notNull(),
+    role: roleEnum("role").notNull(),
+  },
+  (t) => [
+    uniqueIndex("members_workspace_user_uq").on(t.workspace_id, t.user_id),
+    index("members_user_idx").on(t.user_id),
+  ],
+);
+
+export const invites = pgTable(
+  "invites",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: roleEnum("role").notNull(),
+    token: text("token").notNull().unique(),
+    invited_by: uuid("invited_by"),
+    expires_at: ts("expires_at").notNull(),
+    accepted_at: ts("accepted_at"),
+    accepted_by: uuid("accepted_by"),
+  },
+  (t) => [index("invites_workspace_idx").on(t.workspace_id)],
+);
+
+export const platformProfiles = pgTable(
+  "platform_profiles",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    episode_seconds_min: integer("episode_seconds_min").notNull(),
+    episode_seconds_max: integer("episode_seconds_max").notNull(),
+    episode_count: integer("episode_count").notNull(),
+    free_episodes: integer("free_episodes").notNull(),
+    paywall_episode: integer("paywall_episode").notNull(),
+    content_rules: jsonb("content_rules").notNull().default({}),
+    delivery_spec: jsonb("delivery_spec").notNull().default({}),
+  },
+  (t) => [
+    index("platform_profiles_workspace_idx").on(t.workspace_id),
+    uniqueIndex("platform_profiles_workspace_name_uq").on(t.workspace_id, t.name),
+    check("platform_profiles_seconds_ck", sql`${t.episode_seconds_min} <= ${t.episode_seconds_max}`),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Writers' room
+// ---------------------------------------------------------------------------
+export type SeriesRegister = {
+  formality?: "formal" | "everyday" | "street";
+  setting?: "metro" | "small-town" | "rural";
+  generation?: "genz" | "millennial" | "older";
+  code_mix_pct?: number;
+  profanity?: "none" | "mild" | "platform";
+  dialect?: "none" | "bhojpuri" | "haryanvi" | "rajasthani";
+};
+
+export const series = pgTable(
+  "series",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    title: text("title"),
+    logline: text("logline"),
+    genre: text("genre"),
+    tropes: text("tropes").array().notNull().default(sql`'{}'::text[]`),
+    language: text("language").notNull(),
+    script_system: text("script_system"),
+    register: jsonb("register").$type<SeriesRegister>().notNull().default({}),
+    platform_profile_id: uuid("platform_profile_id").references(() => platformProfiles.id, {
+      onDelete: "set null",
+    }),
+    status: seriesStatusEnum("status").notNull().default("draft"),
+    deleted_at: ts("deleted_at"),
+  },
+  (t) => [
+    index("series_workspace_idx").on(t.workspace_id),
+    index("series_platform_profile_idx").on(t.platform_profile_id),
+  ],
+);
+
+export const bibles = pgTable("bibles", {
+  ...base(),
+  series_id: uuid("series_id")
+    .notNull()
+    .unique()
+    .references(() => series.id, { onDelete: "cascade" }),
+  sections: jsonb("sections").notNull().default({}),
+  locked_sections: text("locked_sections").array().notNull().default(sql`'{}'::text[]`),
+  version: integer("version").notNull().default(1),
+});
+
+export const characters = pgTable(
+  "characters",
+  {
+    ...base(),
+    series_id: uuid("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+    name_native: text("name_native").notNull(),
+    name_roman: text("name_roman").notNull(),
+    archetype: text("archetype"),
+    want: text("want"),
+    need: text("need"),
+    secret: text("secret"),
+    speech_style: text("speech_style"),
+    age: integer("age"),
+    gender: text("gender"),
+    relationships: jsonb("relationships").notNull().default([]),
+    sort: integer("sort").notNull().default(0),
+  },
+  (t) => [index("characters_series_idx").on(t.series_id)],
+);
+
+export const glossaryTerms = pgTable(
+  "glossary_terms",
+  {
+    ...base(),
+    series_id: uuid("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+    term_native: text("term_native").notNull(),
+    term_roman: text("term_roman"),
+    kind: glossaryKindEnum("kind").notNull(),
+    do_not_translate: boolean("do_not_translate").notNull().default(false),
+    translations: jsonb("translations").$type<Record<string, string>>().notNull().default({}),
+  },
+  (t) => [index("glossary_terms_series_idx").on(t.series_id)],
+);
+
+export const episodes = pgTable(
+  "episodes",
+  {
+    ...base(),
+    series_id: uuid("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    title: text("title"),
+    beat: jsonb("beat").notNull().default({}),
+    scores: jsonb("scores").notNull().default({}),
+    status: episodeStatusEnum("status").notNull().default("planned"),
+    assignee_id: uuid("assignee_id"),
+    current_version_id: uuid("current_version_id").references(
+      (): AnyPgColumn => scriptVersions.id,
+      { onDelete: "set null" },
+    ),
+  },
+  (t) => [
+    uniqueIndex("episodes_series_number_uq").on(t.series_id, t.number),
+    index("episodes_assignee_idx").on(t.assignee_id),
+    index("episodes_current_version_idx").on(t.current_version_id),
+  ],
+);
+
+export const scriptVersions = pgTable(
+  "script_versions",
+  {
+    ...base(),
+    episode_id: uuid("episode_id")
+      .notNull()
+      .references((): AnyPgColumn => episodes.id, { onDelete: "cascade" }),
+    version_no: integer("version_no").notNull(),
+    content: jsonb("content").notNull(),
+    plain_text: text("plain_text").notNull().default(""),
+    language: text("language").notNull(),
+    author_id: uuid("author_id"),
+    source: scriptSourceEnum("source").notNull(),
+    ai_share_pct: integer("ai_share_pct").notNull().default(0),
+    label: text("label"),
+    metadata: jsonb("metadata").notNull().default({}),
+  },
+  (t) => [
+    uniqueIndex("script_versions_episode_version_uq").on(t.episode_id, t.version_no),
+    check("script_versions_ai_share_ck", sql`${t.ai_share_pct} between 0 and 100`),
+  ],
+);
+
+export const comments = pgTable(
+  "comments",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    episode_id: uuid("episode_id")
+      .notNull()
+      .references(() => episodes.id, { onDelete: "cascade" }),
+    version_id: uuid("version_id").references(() => scriptVersions.id, { onDelete: "set null" }),
+    block_id: text("block_id"),
+    quote: text("quote"),
+    author_id: uuid("author_id"),
+    guest: jsonb("guest"),
+    body: text("body").notNull(),
+    resolved_at: ts("resolved_at"),
+    parent_id: uuid("parent_id").references((): AnyPgColumn => comments.id, {
+      onDelete: "cascade",
+    }),
+  },
+  (t) => [
+    index("comments_workspace_idx").on(t.workspace_id),
+    index("comments_episode_idx").on(t.episode_id),
+    index("comments_version_idx").on(t.version_id),
+    index("comments_parent_idx").on(t.parent_id),
+  ],
+);
+
+export const evaluations = pgTable(
+  "evaluations",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    target_type: evalTargetEnum("target_type").notNull(),
+    target_id: uuid("target_id").notNull(),
+    rubric_version: text("rubric_version").notNull(),
+    scores: jsonb("scores").notNull(),
+    comments: jsonb("comments").notNull().default([]),
+    overall: numeric("overall", { precision: 4, scale: 2 }),
+    model: text("model").notNull(),
+  },
+  (t) => [
+    index("evaluations_workspace_idx").on(t.workspace_id),
+    index("evaluations_target_idx").on(t.target_type, t.target_id),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Consent & style memory
+// ---------------------------------------------------------------------------
+export const consentRecords = pgTable(
+  "consent_records",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    type: consentTypeEnum("type").notNull(),
+    subject_name: text("subject_name").notNull(),
+    subject_contact: text("subject_contact"),
+    scope: jsonb("scope").notNull().default({}),
+    document_asset_id: uuid("document_asset_id").references((): AnyPgColumn => mediaAssets.id, {
+      onDelete: "set null",
+    }),
+    signed_at: ts("signed_at").notNull(),
+    expires_at: ts("expires_at"),
+    revoked_at: ts("revoked_at"),
+    created_by: uuid("created_by"),
+  },
+  (t) => [
+    index("consent_records_workspace_idx").on(t.workspace_id),
+    index("consent_records_document_idx").on(t.document_asset_id),
+  ],
+);
+
+export const styleSamples = pgTable(
+  "style_samples",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    consent_record_id: uuid("consent_record_id")
+      .notNull()
+      .references(() => consentRecords.id, { onDelete: "cascade" }),
+    language: text("language").notNull(),
+    genre: text("genre"),
+    scene_type: text("scene_type"),
+    text: text("text").notNull(),
+    embedding: vector("embedding", { dimensions: 1536 }),
+    source_filename: text("source_filename"),
+  },
+  (t) => [
+    index("style_samples_workspace_idx").on(t.workspace_id),
+    index("style_samples_consent_idx").on(t.consent_record_id),
+    index("style_samples_workspace_language_idx").on(t.workspace_id, t.language),
+    index("style_samples_embedding_hnsw").using("hnsw", t.embedding.op("vector_cosine_ops")),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Localization
+// ---------------------------------------------------------------------------
+export const localizations = pgTable(
+  "localizations",
+  {
+    ...base(),
+    series_id: uuid("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+    target_language: text("target_language").notNull(),
+    status: localizationStatusEnum("status").notNull().default("translating"),
+    reviewer_id: uuid("reviewer_id"),
+  },
+  (t) => [
+    index("localizations_series_idx").on(t.series_id),
+    uniqueIndex("localizations_series_language_uq").on(t.series_id, t.target_language),
+  ],
+);
+
+export const translatedLines = pgTable(
+  "translated_lines",
+  {
+    ...base(),
+    localization_id: uuid("localization_id")
+      .notNull()
+      .references(() => localizations.id, { onDelete: "cascade" }),
+    episode_id: uuid("episode_id")
+      .notNull()
+      .references(() => episodes.id, { onDelete: "cascade" }),
+    block_id: text("block_id").notNull(),
+    source_text: text("source_text").notNull(),
+    target_text: text("target_text"),
+    status: lineStatusEnum("status").notNull().default("draft"),
+    flags: text("flags").array().notNull().default(sql`'{}'::text[]`),
+    notes: text("notes"),
+  },
+  (t) => [
+    index("translated_lines_localization_idx").on(t.localization_id),
+    index("translated_lines_episode_idx").on(t.episode_id),
+  ],
+);
+
+export const mediaAssets = pgTable(
+  "media_assets",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    series_id: uuid("series_id").references(() => series.id, { onDelete: "set null" }),
+    episode_id: uuid("episode_id").references(() => episodes.id, { onDelete: "set null" }),
+    kind: assetKindEnum("kind").notNull(),
+    storage_key: text("storage_key").notNull(),
+    mime: text("mime").notNull(),
+    bytes: bigint("bytes", { mode: "number" }).notNull(),
+    duration_ms: integer("duration_ms"),
+    checksum_sha256: text("checksum_sha256"),
+    language: text("language"),
+    metadata: jsonb("metadata").notNull().default({}),
+    disabled_at: ts("disabled_at"),
+  },
+  (t) => [
+    index("media_assets_workspace_idx").on(t.workspace_id),
+    index("media_assets_series_idx").on(t.series_id),
+    index("media_assets_episode_idx").on(t.episode_id),
+  ],
+);
+
+export const voices = pgTable(
+  "voices",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+    provider: voiceProviderEnum("provider").notNull(),
+    provider_voice_id: text("provider_voice_id").notNull(),
+    display_name: text("display_name").notNull(),
+    language: text("language").notNull(),
+    attributes: jsonb("attributes").notNull().default({}),
+    sample_asset_id: uuid("sample_asset_id").references(() => mediaAssets.id, {
+      onDelete: "set null",
+    }),
+    is_cloned: boolean("is_cloned").notNull().default(false),
+    consent_record_id: uuid("consent_record_id").references(() => consentRecords.id, {
+      onDelete: "restrict",
+    }),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [
+    index("voices_workspace_idx").on(t.workspace_id),
+    index("voices_sample_asset_idx").on(t.sample_asset_id),
+    index("voices_consent_idx").on(t.consent_record_id),
+    check(
+      "voices_cloned_requires_consent_ck",
+      sql`${t.is_cloned} = false OR ${t.consent_record_id} IS NOT NULL`,
+    ),
+  ],
+);
+
+export const voiceCastings = pgTable(
+  "voice_castings",
+  {
+    ...base(),
+    series_id: uuid("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+    character_id: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    language: text("language").notNull(),
+    voice_id: uuid("voice_id")
+      .notNull()
+      .references(() => voices.id, { onDelete: "restrict" }),
+    locked: boolean("locked").notNull().default(false),
+  },
+  (t) => [
+    uniqueIndex("voice_castings_series_character_language_uq").on(
+      t.series_id,
+      t.character_id,
+      t.language,
+    ),
+    index("voice_castings_character_idx").on(t.character_id),
+    index("voice_castings_voice_idx").on(t.voice_id),
+  ],
+);
+
+const mediaJobColumns = () => ({
+  ...base(),
+  workspace_id: uuid("workspace_id")
+    .notNull()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  episode_id: uuid("episode_id")
+    .notNull()
+    .references(() => episodes.id, { onDelete: "cascade" }),
+  localization_id: uuid("localization_id")
+    .notNull()
+    .references(() => localizations.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("queued"),
+  cost_paise: integer("cost_paise").notNull().default(0),
+  output_asset_id: uuid("output_asset_id").references(() => mediaAssets.id, {
+    onDelete: "set null",
+  }),
+  logs: jsonb("logs").notNull().default([]),
+  started_at: ts("started_at"),
+  finished_at: ts("finished_at"),
+});
+
+export const dubJobs = pgTable("dub_jobs", mediaJobColumns(), (t) => [
+  index("dub_jobs_workspace_idx").on(t.workspace_id),
+  index("dub_jobs_episode_idx").on(t.episode_id),
+  index("dub_jobs_localization_idx").on(t.localization_id),
+  index("dub_jobs_output_idx").on(t.output_asset_id),
+]);
+
+export const lipsyncJobs = pgTable(
+  "lipsync_jobs",
+  {
+    ...mediaJobColumns(),
+    segments: jsonb("segments").notNull().default([]),
+    provider_job_id: text("provider_job_id"),
+  },
+  (t) => [
+    index("lipsync_jobs_workspace_idx").on(t.workspace_id),
+    index("lipsync_jobs_episode_idx").on(t.episode_id),
+    index("lipsync_jobs_localization_idx").on(t.localization_id),
+    index("lipsync_jobs_output_idx").on(t.output_asset_id),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Compliance
+// ---------------------------------------------------------------------------
+export const complianceManifests = pgTable("compliance_manifests", {
+  ...base(),
+  asset_id: uuid("asset_id")
+    .notNull()
+    .unique()
+    .references(() => mediaAssets.id, { onDelete: "cascade" }),
+  label_applied: boolean("label_applied").notNull().default(false),
+  metadata_embedded: boolean("metadata_embedded").notNull().default(false),
+  ai_components: jsonb("ai_components").notNull().default([]),
+  consent_ids: uuid("consent_ids").array().notNull().default(sql`'{}'::uuid[]`),
+  user_declaration: jsonb("user_declaration").notNull().default({}),
+  sha256: text("sha256"),
+});
+
+export const takedownRequests = pgTable(
+  "takedown_requests",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
+    asset_id: uuid("asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
+    complainant_name: text("complainant_name").notNull(),
+    complainant_email: text("complainant_email").notNull(),
+    reason: text("reason").notNull(),
+    evidence_url: text("evidence_url"),
+    received_at: ts("received_at").notNull().defaultNow(),
+    // India IT Rules 2026: 2-hour SLA for deepfake complaints. A trigger keeps this at
+    // received_at + 2 hours (timestamptz arithmetic is not immutable, so no generated column).
+    sla_due_at: ts("sla_due_at")
+      .notNull()
+      .default(sql`now() + interval '2 hours'`),
+    actioned_at: ts("actioned_at"),
+    status: takedownStatusEnum("status").notNull().default("open"),
+    notes: text("notes"),
+  },
+  (t) => [
+    index("takedown_requests_workspace_idx").on(t.workspace_id),
+    index("takedown_requests_asset_idx").on(t.asset_id),
+    index("takedown_requests_status_sla_idx").on(t.status, t.sla_due_at),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// LLM usage, billing, audit
+// ---------------------------------------------------------------------------
+export const llmCalls = pgTable(
+  "llm_calls",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    user_id: uuid("user_id"),
+    feature: text("feature").notNull(),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    prompt_id: text("prompt_id"),
+    prompt_version: text("prompt_version"),
+    input_tokens: integer("input_tokens").notNull().default(0),
+    output_tokens: integer("output_tokens").notNull().default(0),
+    cost_paise: integer("cost_paise").notNull().default(0),
+    latency_ms: integer("latency_ms").notNull().default(0),
+    status: llmCallStatusEnum("status").notNull(),
+    error: text("error"),
+  },
+  (t) => [index("llm_calls_workspace_created_idx").on(t.workspace_id, t.created_at)],
+);
+
+export const creditLedger = pgTable(
+  "credit_ledger",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    delta_ms: bigint("delta_ms", { mode: "number" }).notNull(),
+    reason: creditReasonEnum("reason").notNull(),
+    ref_type: text("ref_type"),
+    ref_id: uuid("ref_id"),
+    balance_after_ms: bigint("balance_after_ms", { mode: "number" }).notNull(),
+  },
+  (t) => [index("credit_ledger_workspace_created_idx").on(t.workspace_id, t.created_at)],
+);
+
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    razorpay_subscription_id: text("razorpay_subscription_id").unique(),
+    plan_code: text("plan_code").notNull(),
+    seats: integer("seats").notNull().default(1),
+    status: text("status").notNull(),
+    current_period_end: ts("current_period_end"),
+  },
+  (t) => [index("subscriptions_workspace_idx").on(t.workspace_id)],
+);
+
+export const invoices = pgTable(
+  "invoices",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    razorpay_payment_id: text("razorpay_payment_id").unique(),
+    amount_paise: integer("amount_paise").notNull(),
+    gst_paise: integer("gst_paise").notNull().default(0),
+    description: text("description"),
+    pdf_asset_id: uuid("pdf_asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("invoices_workspace_idx").on(t.workspace_id),
+    index("invoices_pdf_asset_idx").on(t.pdf_asset_id),
+  ],
+);
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+    actor_id: uuid("actor_id"),
+    action: text("action").notNull(),
+    target_type: text("target_type"),
+    target_id: text("target_id"),
+    payload: jsonb("payload").notNull().default({}),
+  },
+  (t) => [index("audit_log_workspace_created_idx").on(t.workspace_id, t.created_at)],
+);
+
+/** Progress (0–100) reported by worker jobs, read by GET /api/jobs/:id. */
+export const jobProgress = pgTable("job_progress", {
+  job_id: uuid("job_id").primaryKey(),
+  progress: integer("progress").notNull().default(0),
+  updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
