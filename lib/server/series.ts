@@ -118,7 +118,12 @@ export async function getSeries(workspaceId: string, seriesId: string, database:
     .where(and(eq(series.id, seriesId), eq(series.workspace_id, workspaceId), isNull(series.deleted_at)))
     .limit(1);
   if (!row) throw new AppError("NOT_FOUND", "Series not found");
-  return { ...row.series, format: formatFor(row.profile) };
+  const format = formatFor(row.profile);
+  if (row.series.paywall_override) {
+    format.paywall_episode = row.series.paywall_override;
+    format.free_episodes = row.series.paywall_override - 1;
+  }
+  return { ...row.series, format };
 }
 export type SeriesWithFormat = Awaited<ReturnType<typeof getSeries>>;
 

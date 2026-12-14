@@ -374,3 +374,28 @@ export async function assertNotLocked(seriesId: string, section: string, databas
   }
 }
 
+
+/** Compact plain-text bible for downstream prompts (beats, scripts, evaluation). */
+export function bibleSummary(s: BibleSections, maxChars = 6000): string {
+  const lines: string[] = [];
+  if (s.premise) {
+    lines.push(`LOGLINE: ${s.premise.logline_options[0]}`, `PREMISE: ${s.premise.premise}`, `SERIES HOOK: ${s.premise.hook_of_series}`, `TONE: ${s.premise.tone}`);
+  }
+  if (s.characters?.length) {
+    lines.push("CHARACTERS:");
+    for (const c of s.characters) {
+      lines.push(`- ${c.name_roman} (${c.name_native}), ${c.age}, ${c.archetype}. Wants: ${c.want}. Secret: ${c.secret}. Speech: ${c.speech_style}`);
+    }
+  }
+  if (s.world_arc) {
+    lines.push("WORLD RULES: " + s.world_arc.world_rules.join(" | "));
+    for (const a of s.world_arc.acts) lines.push(`ACT ${a.act} (eps ${a.episode_range_hint}): ${a.summary}`);
+    lines.push(`MIDPOINT: ${s.world_arc.midpoint_reversal}`, `FINALE: ${s.world_arc.finale}`);
+  }
+  if (s.twists?.length) {
+    lines.push("TWISTS:");
+    for (const t of s.twists) lines.push(`- ${t.id} (reveal ~ep ${t.reveal_episode_hint}): ${t.description} Setup: ${t.setup_needed}`);
+  }
+  const text = lines.join("\n");
+  return text.length > maxChars ? `${text.slice(0, maxChars)}…` : text;
+}

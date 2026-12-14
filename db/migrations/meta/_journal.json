@@ -43,6 +43,13 @@
       "when": 1797263211377,
       "tag": "0005_style_sample_asset",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797263780774,
+      "tag": "0006_series_paywall",
+      "breakpoints": true
     }
   ]
 }
