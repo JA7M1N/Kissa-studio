@@ -216,6 +216,8 @@ export const series = pgTable(
     concept: text("concept"),
     content_rules: text("content_rules").array().notNull().default(sql`'{}'::text[]`),
     adapt_from: text("adapt_from"),
+    /** Per-series paywall episode (8–12) chosen in the paywall planner; overrides the profile. */
+    paywall_override: integer("paywall_override"),
     genre: text("genre"),
     tropes: text("tropes").array().notNull().default(sql`'{}'::text[]`),
     language: text("language").notNull(),

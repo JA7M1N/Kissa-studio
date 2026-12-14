@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageContext } from "@/lib/server/page";
 import { getSeries, seriesDisplayTitle } from "@/lib/server/series";
 import { getBible, sectionsOf } from "@/lib/server/bible";
@@ -22,7 +23,10 @@ export default async function BiblePage({ params }: { params: Promise<{ slug: st
         <h1 className="text-2xl font-semibold">{seriesDisplayTitle(s)}</h1>
         <p className="text-sm text-muted-foreground">
           {LANGUAGE_LABELS[s.language] ?? s.language} · {genreLabel(s.genre)} · {s.format.episode_count} episodes ·
-          paywall at ep {s.format.paywall_episode}
+          paywall at ep {s.format.paywall_episode} ·{" "}
+          <Link className="underline" href={`/w/${slug}/series/${s.id}/beats`}>
+            Beat planner
+          </Link>
         </p>
       </div>
       <BibleEditor

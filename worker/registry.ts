@@ -1,5 +1,6 @@
 import type { Job } from "pg-boss";
 import type { JobName } from "@/lib/server/jobs";
+import { beatsGenerate, beatsScore } from "./jobs/beats";
 import { bibleGenerate } from "./jobs/bible";
 import { healthPing } from "./jobs/health";
 import { styleIngest, styleRevoke } from "./jobs/style";
@@ -17,4 +18,6 @@ export const handlers: Record<JobName, JobHandler<never>> = {
   "bible.generate": bibleGenerate,
   "style.ingest": styleIngest,
   "style.revoke": styleRevoke,
+  "beats.generate": beatsGenerate,
+  "beats.score": beatsScore,
 };

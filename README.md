@@ -91,6 +91,7 @@ pnpm lint && pnpm typecheck && pnpm test
 | 1–4 | Foundation: scaffold, schema, auth/RLS, LLM gateway | see above |
 | 5 | Series + Series Bible Builder | `/w/[slug]/series`, `lib/server/{series,bible}.ts`, `prompts/bible.*`, job `bible.generate` |
 | 6 | Style memory | `/w/[slug]/settings/style-memory`, `lib/server/style.ts`, `lib/style/chunker.ts`, jobs `style.ingest`, `style.revoke` |
+| 7 | Beat planner, retention curve, paywall planner | `/w/[slug]/series/[id]/beats`, `lib/server/beats.ts`, `lib/beats/rules.ts`, jobs `beats.generate`, `beats.score` |
 
 ### Series Bible Builder (prompt 5)
 
@@ -118,3 +119,16 @@ pnpm lint && pnpm typecheck && pnpm test
   600 graphemes. Later prompts (script drafting) use it.
 * Revoking a consent hides its samples immediately; the `style.revoke` job then deletes the samples
   and files and writes `audit_log`.
+
+### Beat planner (prompt 7)
+
+* `beats.generate` job: `beats.allocate` (acts + fixed anchors, which the code enforces: eps 1–3
+  setup, 4–7 drop-off guard, paywall−1 half-reveal, last ep finale), then `beats.generate` in
+  batches of 10 with a rolling summary and the last cliffhanger types, then `beats.score` in
+  batches of 15. Beats live in `episodes.beat`, scores in `episodes.scores`.
+* Deterministic checks in `lib/beats/rules.ts` (repeated cliffhanger types, drop-off novelty,
+  paywall strongest, character absence, twists without setup) run on every load and again in the
+  browser when the paywall episode changes.
+* "Fix" only proposes a beat (`POST /api/w/[slug]/episodes/[eid]/beat/fix`); nothing changes until
+  the user accepts the diff. Editing a beat marks its scores stale.
+* The paywall planner stores a per-series override (8–12) in `series.paywall_override`.
