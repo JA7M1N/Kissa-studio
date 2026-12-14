@@ -2,6 +2,7 @@ import type { Job } from "pg-boss";
 import type { JobName } from "@/lib/server/jobs";
 import { bibleGenerate } from "./jobs/bible";
 import { healthPing } from "./jobs/health";
+import { styleIngest, styleRevoke } from "./jobs/style";
 
 export interface JobContext {
   /** Record progress 0–100 for the UI (GET /api/jobs/:id). */
@@ -14,4 +15,6 @@ export type JobHandler<T = unknown, R = unknown> = (job: Job<T>, ctx: JobContext
 export const handlers: Record<JobName, JobHandler<never>> = {
   "health.ping": healthPing,
   "bible.generate": bibleGenerate,
+  "style.ingest": styleIngest,
+  "style.revoke": styleRevoke,
 };

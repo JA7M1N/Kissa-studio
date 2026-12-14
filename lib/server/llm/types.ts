@@ -21,6 +21,7 @@ export const FEATURE_KEYS = [
   "loc.rephrase_fit",
   "hookcheck.public",
   "embed.style",
+  "style.classify",
 ] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 

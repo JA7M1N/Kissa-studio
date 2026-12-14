@@ -424,9 +424,11 @@ export const styleSamples = pgTable(
     text: text("text").notNull(),
     embedding: vector("embedding", { dimensions: 1536 }),
     source_filename: text("source_filename"),
+    asset_id: uuid("asset_id").references((): AnyPgColumn => mediaAssets.id, { onDelete: "cascade" }),
   },
   (t) => [
     index("style_samples_workspace_idx").on(t.workspace_id),
+    index("style_samples_asset_idx").on(t.asset_id),
     index("style_samples_consent_idx").on(t.consent_record_id),
     index("style_samples_workspace_language_idx").on(t.workspace_id, t.language),
     index("style_samples_embedding_hnsw").using("hnsw", t.embedding.op("vector_cosine_ops")),
