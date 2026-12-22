@@ -231,7 +231,7 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
 
     // ---- g) assets + dub_jobs row --------------------------------------------------
     const voiceIds = [...new Set(logs.map((l) => l.voice_id))];
-    const save = async (role: string, kind: "dialogue_stem" | "mix" | "video" | "srt", body: Buffer, mime: string, filename: string, durationMs?: number) => {
+    const save = async (role: string, kind: "dialogue_stem" | "mix" | "video" | "srt", body: Buffer, mime: string, filename: string, durationMs?: number, extra: Record<string, unknown> = {}) => {
       const id = randomUUID();
       const key = assetKey(job.workspaceId, "dubs", id, filename);
       await store.put(key, body, mime);
@@ -247,7 +247,7 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
         duration_ms: durationMs ?? null,
         checksum_sha256: createHash("sha256").update(body).digest("hex"),
         language: lang,
-        metadata: { role, dub_job_id: dubRow.id, ai_generated: true, voice_ids: voiceIds, filename },
+        metadata: { role, dub_job_id: dubRow.id, ai_generated: true, ai_components: { dub: true }, voice_ids: voiceIds, filename, ...extra },
       });
       return id;
     };
@@ -255,7 +255,11 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
     await save("dialogue_stem", "dialogue_stem", await readFile(files.dialogue), "audio/wav", `ep${n}_dialogue_${lang}.wav`, totalMs);
     const mixId = await save("mix", "mix", await readFile(files.mix), "audio/wav", `ep${n}_mix_${lang}.wav`, (await probe(files.mix)).duration_ms);
     let outputId = mixId;
-    if (files.video) outputId = await save("video", "video", await readFile(files.video), "video/mp4", `episode_${ep.number}_${lang}.mp4`, (await probe(files.video)).duration_ms);
+    if (files.video) {
+      const vp = await probe(files.video);
+      const fps = vp.streams.find((x) => x.type === "video")?.fps;
+      outputId = await save("video", "video", await readFile(files.video), "video/mp4", `episode_${ep.number}_${lang}.mp4`, vp.duration_ms, fps ? { fps } : {});
+    }
     await save("srt", "srt", Buffer.from(sub.srt, "utf8"), "application/x-subrip", `ep${n}_${lang}.srt`);
 
     // ---- h) credits, speech rate, status ------------------------------------------

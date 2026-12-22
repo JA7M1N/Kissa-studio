@@ -48,15 +48,34 @@ export const ffmpeg = (args: string[], timeoutMs?: number) => run(FFMPEG, ["-hid
 
 export interface Probe {
   duration_ms: number;
-  streams: { type: string; codec: string; sample_rate?: number; channels?: number; width?: number; height?: number }[];
+  streams: { type: string; codec: string; sample_rate?: number; channels?: number; width?: number; height?: number; fps?: number; frames?: number }[];
+}
+
+function rate(r?: string): number | undefined {
+  if (!r) return undefined;
+  const [n, d] = r.split("/").map(Number);
+  const v = d ? n / d : n;
+  return Number.isFinite(v) && v > 0 ? Math.round(v * 1000) / 1000 : undefined;
 }
 
 export async function probe(file: string): Promise<Probe> {
   const { stdout } = await run(FFPROBE, ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", file], 30_000);
-  const j = JSON.parse(stdout) as { format?: { duration?: string }; streams?: { codec_type: string; codec_name: string; sample_rate?: string; channels?: number; width?: number; height?: number }[] };
+  const j = JSON.parse(stdout) as {
+    format?: { duration?: string };
+    streams?: { codec_type: string; codec_name: string; sample_rate?: string; channels?: number; width?: number; height?: number; avg_frame_rate?: string; r_frame_rate?: string; nb_frames?: string }[];
+  };
   return {
     duration_ms: Math.round(Number(j.format?.duration ?? 0) * 1000),
-    streams: (j.streams ?? []).map((s) => ({ type: s.codec_type, codec: s.codec_name, sample_rate: s.sample_rate ? Number(s.sample_rate) : undefined, channels: s.channels, width: s.width, height: s.height })),
+    streams: (j.streams ?? []).map((s) => ({
+      type: s.codec_type,
+      codec: s.codec_name,
+      sample_rate: s.sample_rate ? Number(s.sample_rate) : undefined,
+      channels: s.channels,
+      width: s.width,
+      height: s.height,
+      fps: s.codec_type === "video" ? (rate(s.avg_frame_rate) ?? rate(s.r_frame_rate)) : undefined,
+      frames: s.nb_frames ? Number(s.nb_frames) : undefined,
+    })),
   };
 }
 
@@ -120,4 +139,46 @@ export async function measureLufs(file: string): Promise<number> {
   const { stderr } = await run(FFMPEG, ["-hide_banner", "-nostdin", "-i", file, "-af", "ebur128=framelog=quiet", "-f", "null", "-"], 60_000);
   const m = /I:\s+(-?[\d.]+) LUFS/.exec(stderr.slice(stderr.lastIndexOf("Summary")));
   return m ? Number(m[1]) : NaN;
+}
+
+// ---------------------------------------------------------------------------
+// Lip-sync cut & splice (frame-accurate, video-only pieces + one audio track)
+// ---------------------------------------------------------------------------
+
+export interface VideoGeom {
+  fps: number;
+  width: number;
+  height: number;
+}
+
+const encodeV = (g: VideoGeom) => ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", String(g.fps), "-an"];
+
+/** Frames [startFrame, endFrame) of the source, re-encoded at source fps and size. */
+export function pieceArgs(input: string, output: string, startFrame: number, endFrame: number, g: VideoGeom): string[] {
+  return ["-i", input, "-vf", `trim=start_frame=${startFrame}:end_frame=${endFrame},setpts=PTS-STARTPTS,scale=${g.width}:${g.height},setsar=1`, ...encodeV(g), output];
+}
+
+/** Cut the dubbed audio for a segment (what the lip-sync model should mouth). */
+export function cutAudioArgs(input: string, output: string, startMs: number, endMs: number): string[] {
+  return ["-i", input, "-ss", (startMs / 1000).toFixed(3), "-to", (endMs / 1000).toFixed(3), "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", output];
+}
+
+/** Conform a vendor result to exactly `frames` frames at source fps and size (pads by cloning the last frame). */
+export function conformArgs(input: string, output: string, frames: number, g: VideoGeom): string[] {
+  return ["-i", input, "-vf", `fps=${g.fps},scale=${g.width}:${g.height},setsar=1,tpad=stop_mode=clone:stop=${frames}`, "-frames:v", String(frames), ...encodeV(g), output];
+}
+
+export function concatArgs(listFile: string, output: string): string[] {
+  return ["-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", output];
+}
+
+/** Frame boundaries for a set of segments (ms -> frame index at fps). */
+export function frameOf(ms: number, fps: number): number {
+  return Math.round((ms / 1000) * fps);
+}
+
+export function videoGeom(p: Probe): VideoGeom {
+  const v = p.streams.find((s) => s.type === "video");
+  if (!v?.width || !v.height) throw new Error("No video stream");
+  return { fps: v.fps ?? 25, width: v.width, height: v.height };
 }

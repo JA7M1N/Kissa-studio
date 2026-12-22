@@ -205,3 +205,15 @@ pnpm lint && pnpm typecheck && pnpm test
 - "Dub all approved episodes" enqueues one job per fully approved episode in a pg-boss group per workspace (`groupConcurrency: 2`).
 - QA page `/w/:slug/series/:id/localize/:lang/qa/:episodeId`: player with a WebVTT subtitle track, per-line flags, "another take" or edit-and-regenerate, and "Approve episode".
 - ffmpeg calls live in `worker/lib/ffmpeg.ts` (timeouts, stderr capture). CI installs ffmpeg for the end-to-end dub test.
+
+### Lip-sync, beta (prompt 15)
+
+Behind the `lipsync_beta` workspace flag, on the dub QA page of an episode that was dubbed from an uploaded video.
+
+- Mark close-up segments by hand (1–30 s each) or press **Suggest close-ups** (uses the cached shot list from Exports: CU/MCU/ECU shots mapped to dub line timings). The price is shown before anything is sent.
+- The worker cuts each segment frame-accurately (video + the dubbed audio), uploads it to private storage and submits it to sync.so (`/v2/generate`, model `lipsync-2-pro` by default) with an idempotency key per segment.
+- Results arrive at `POST /api/webhooks/sync` (Sync-Signature HMAC, required whenever `SYNC_WEBHOOK_SECRET` is set and refused in production without it; redeliveries are no-ops), with polling as a fallback for up to about 2 hours.
+- Results are conformed to the exact frame count, size and fps of the source and spliced back with the full dub mix, so the episode length never changes. Reject a segment to restore the original cut there.
+- Cost: vendor cost is output frames × the per-frame rate in `config/lipsync-pricing.json`; credits are charged only for segments that were lip-synced and kept, and released when nothing succeeds.
+
+Env: `SYNC_API_KEY`, `SYNC_WEBHOOK_SECRET`, and `APP_URL` reachable by sync.so for webhooks.
