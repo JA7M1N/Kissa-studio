@@ -270,6 +270,8 @@ export const characters = pgTable(
     gender: text("gender"),
     relationships: jsonb("relationships").notNull().default([]),
     sort: integer("sort").notNull().default(0),
+    /** Target voice attributes from 'loc.voice_profile' (computed once, used for casting). */
+    voice_profile: jsonb("voice_profile").$type<Record<string, unknown>>(),
   },
   (t) => [index("characters_series_idx").on(t.series_id)],
 );
@@ -532,6 +534,8 @@ export const voices = pgTable(
     sample_asset_id: uuid("sample_asset_id").references(() => mediaAssets.id, {
       onDelete: "set null",
     }),
+    /** Storage key of the 10-second sample for global (library) voices, which have no workspace asset. */
+    sample_key: text("sample_key"),
     is_cloned: boolean("is_cloned").notNull().default(false),
     consent_record_id: uuid("consent_record_id").references(() => consentRecords.id, {
       onDelete: "restrict",
@@ -542,6 +546,9 @@ export const voices = pgTable(
     index("voices_workspace_idx").on(t.workspace_id),
     index("voices_sample_asset_idx").on(t.sample_asset_id),
     index("voices_consent_idx").on(t.consent_record_id),
+    uniqueIndex("voices_global_vendor_uq")
+      .on(t.provider, t.provider_voice_id, t.language)
+      .where(sql`${t.workspace_id} IS NULL`),
     check(
       "voices_cloned_requires_consent_ck",
       sql`${t.is_cloned} = false OR ${t.consent_record_id} IS NOT NULL`,
@@ -687,6 +694,27 @@ export const llmCalls = pgTable(
     error: text("error"),
   },
   (t) => [index("llm_calls_workspace_created_idx").on(t.workspace_id, t.created_at)],
+);
+
+/** Every TTS / voice-clone vendor call, for cost and debugging. */
+export const ttsCalls = pgTable(
+  "tts_calls",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+    user_id: uuid("user_id"),
+    provider: voiceProviderEnum("provider").notNull(),
+    model: text("model").notNull(),
+    voice_id: text("voice_id"),
+    purpose: text("purpose").notNull().default("tts"),
+    chars: integer("chars").notNull().default(0),
+    cost_paise: integer("cost_paise").notNull().default(0),
+    duration_ms: integer("duration_ms").notNull().default(0),
+    latency_ms: integer("latency_ms").notNull().default(0),
+    status: llmCallStatusEnum("status").notNull(),
+    error: text("error"),
+  },
+  (t) => [index("tts_calls_workspace_created_idx").on(t.workspace_id, t.created_at)],
 );
 
 export const creditLedger = pgTable(

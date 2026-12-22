@@ -53,6 +53,7 @@ export const DEFAULT_ROUTES: Record<FeatureKey, Route[]> = {
   "style.classify": [...CHEAP],
   "script.summary": [...CHEAP],
   "export.shotlist": [...CHEAP],
+  "loc.voice_profile": [...CHEAP],
 };
 
 function isValidRoute(r: unknown): r is Route {

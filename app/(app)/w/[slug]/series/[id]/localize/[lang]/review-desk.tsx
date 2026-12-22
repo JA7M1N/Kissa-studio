@@ -132,7 +132,10 @@ export function ReviewDesk(props: {
         <h1 className="text-lg font-semibold">
           {props.title}: {LANGUAGE_LABELS[props.sourceLanguage] ?? props.sourceLanguage} → {LANGUAGE_LABELS[loc.target_language] ?? loc.target_language}
         </h1>
-        <label className="ml-auto flex items-center gap-2 text-sm">
+        <Button asChild size="sm" variant="outline" className="ml-auto">
+          <Link href={`/w/${slug}/series/${seriesId}/localize/${loc.target_language}/cast`}>Voice casting</Link>
+        </Button>
+        <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={flaggedFirst} onChange={(e) => setFlaggedFirst(e.target.checked)} /> Flagged first
         </label>
       </div>

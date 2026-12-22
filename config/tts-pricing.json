@@ -1,0 +1,12 @@
+{
+  "$comment": "TTS and voice-clone prices per 1,000 characters, used for tts_calls.cost_paise. Set per_1k_inr or per_1k_usd (converted at USD_INR_RATE). Prices exclude GST.",
+  "models": [
+    { "provider": "sarvam", "model": "bulbul:v3", "per_1k_inr": 3.0, "verified_on": "2026-12-23", "source": "docs.sarvam.ai/api/getting-started/pricing (pay as you go, ₹30 per 10K chars)" },
+    { "provider": "sarvam", "model": "bulbul:v4-flash", "per_1k_inr": 2.0, "verified_on": "2026-12-23", "source": "docs.sarvam.ai/api/getting-started/pricing (pay as you go, ₹20 per 10K chars)" },
+    { "provider": "sarvam", "model": "voice-clone", "per_1k_inr": 2.0, "verified_on": "2026-12-23", "source": "docs.sarvam.ai/api/getting-started/pricing (Instant Voice Cloning ₹20 per 10K chars)" },
+    { "provider": "navana", "model": "bodhi-tts", "per_1k_inr": 1.2, "verified_on": null, "source": "NOT VERIFIED: ₹12 per 10K chars from launch press (2026-09); no public API docs found on 2026-12-23" },
+    { "provider": "elevenlabs", "model": "eleven_multilingual_v2", "per_1k_usd": 0.08, "verified_on": "2026-12-23", "source": "elevenlabs.io/pricing/api (₹7.04 per 1K at 88)" },
+    { "provider": "elevenlabs", "model": "eleven_v3", "per_1k_usd": 0.08, "verified_on": "2026-12-23", "source": "elevenlabs.io/pricing/api" },
+    { "provider": "elevenlabs", "model": "eleven_flash_v2_5", "per_1k_usd": 0.04, "verified_on": "2026-12-23", "source": "elevenlabs.io/pricing/api (₹3.52 per 1K at 88)" }
+  ]
+}

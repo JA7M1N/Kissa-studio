@@ -24,6 +24,7 @@ export const FEATURE_KEYS = [
   "style.classify",
   "script.summary",
   "export.shotlist",
+  "loc.voice_profile",
 ] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 

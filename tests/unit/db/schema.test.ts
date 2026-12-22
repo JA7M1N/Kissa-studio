@@ -127,11 +127,15 @@ describe.skipIf(!hasTestDb)("database schema", () => {
     ).rejects.toThrow();
     const err = await ctx.client`insert into voices (provider, provider_voice_id, display_name, language, is_cloned)
                                  values ('elevenlabs','c','C','hi', true)`.catch((e) => e);
-    expect(String(err.message)).toContain("voices_cloned_requires_consent_ck");
+    // The consent trigger (migration 0010) fires before the CHECK constraint.
+    expect(String(err.message)).toMatch(/voices_cloned_requires_consent_ck|valid voice consent/);
   });
 
-  it("allows a cloned voice that has a consent record", async () => {
-    const [consent] = await ctx.db.select().from(s.consentRecords).limit(1);
+  it("allows a cloned voice that has a valid voice consent record", async () => {
+    const [consent] = await ctx.db
+      .insert(s.consentRecords)
+      .values({ workspace_id: ids.ws, type: "voice", subject_name: "Asha", scope: { uses: ["clone_voice"] }, signed_at: new Date() })
+      .returning();
     const [v] = await ctx.db.insert(s.voices).values({
       workspace_id: ids.ws, provider: "elevenlabs", provider_voice_id: "clone-ok", display_name: "Clone",
       language: "hi", is_cloned: true, consent_record_id: consent.id,

@@ -18,6 +18,8 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local db/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx --conditions=react-server --env-file-if-exists=.env.local db/seed.ts",
+    "voices:sync": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/sync-voices.ts",
+    "consent:templates": "tsx --conditions=react-server scripts/build-consent-templates.ts",
     "jobs:ping": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/enqueue-ping.ts"
   },
   "dependencies": {

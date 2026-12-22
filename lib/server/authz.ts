@@ -13,6 +13,7 @@ import {
 import { AppError } from "./errors";
 import { db as defaultDb, type DB } from "./db";
 import { supabaseServer } from "./supabase";
+import { env } from "./env";
 
 export { can, capabilitiesFor };
 
@@ -106,4 +107,20 @@ export async function workspaceContextWith(slug: string, capability: Capability)
 export async function actorFor(slug: string) {
   const ctx = await workspaceContext(slug);
   return { ctx, actor: { workspaceId: ctx.workspace.id, userId: ctx.user.id, role: ctx.member.role } };
+}
+
+/** Platform staff (env PLATFORM_ADMIN_EMAILS), for /admin. */
+export function isPlatformAdmin(email: string | null | undefined, list = env().PLATFORM_ADMIN_EMAILS): boolean {
+  if (!email || !list) return false;
+  return list
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email.toLowerCase());
+}
+
+export async function requirePlatformAdmin(): Promise<User> {
+  const user = await requireUser();
+  if (!isPlatformAdmin(user.email)) throw new AppError("FORBIDDEN", "Platform admins only");
+  return user;
 }
