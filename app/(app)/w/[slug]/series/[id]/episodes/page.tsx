@@ -1,0 +1,28 @@
+import { notFound } from "next/navigation";
+import { AppError } from "@/lib/app-error";
+import { can } from "@/lib/authz";
+import { pageContext } from "@/lib/server/page";
+import { episodesTable } from "@/lib/server/scripts";
+import { seriesDisplayTitle } from "@/lib/server/series";
+import { EpisodesTable } from "./episodes-table";
+
+export default async function EpisodesPage({ params }: { params: Promise<{ slug: string; id: string }> }) {
+  const { slug, id } = await params;
+  const { workspace, member } = await pageContext(slug);
+  const t = await episodesTable(workspace.id, id).catch((e) => {
+    if (e instanceof AppError && e.code === "NOT_FOUND") notFound();
+    throw e;
+  });
+  return (
+    <EpisodesTable
+      slug={slug}
+      seriesId={id}
+      title={seriesDisplayTitle(t.series)}
+      userId={member.user_id}
+      canGenerateAll={can(member, "edit_bible")}
+      canWrite={can(member, "write_scripts")}
+      format={{ min: t.series.format.episode_seconds_min, max: t.series.format.episode_seconds_max }}
+      initial={JSON.parse(JSON.stringify(t.rows))}
+    />
+  );
+}

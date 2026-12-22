@@ -1,0 +1,11 @@
+{ "blocks": [
+  { "type": "scene", "text": "आंतरिक. हवेली का आँगन - रात" },
+  { "type": "action", "text": "मीरा दीया बुझाती है। दरवाज़े पर दस्तक।" },
+  { "type": "dialogue", "character": "Meera", "parenthetical": "[फुसफुसाते हुए]", "text": "इतनी रात को कौन आया है?" },
+  { "type": "hook_marker" },
+  { "type": "dialogue", "character": "Arjun", "text": "वही, जिसे तुमने मरा हुआ समझा था।" },
+  { "type": "action", "text": "मीरा के हाथ से थाली गिरती है।" },
+  { "type": "dialogue", "character": "Meera", "text": "नहीं… यह नहीं हो सकता। मैंने खुद तुम्हारी चिता देखी थी।" },
+  { "type": "cliffhanger_marker" },
+  { "type": "onscreen_text", "text": "अगला एपिसोड: सच की कीमत" }
+], "language": "hi" }

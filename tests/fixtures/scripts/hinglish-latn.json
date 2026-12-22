@@ -1,0 +1,8 @@
+{ "blocks": [
+  { "type": "scene", "text": "INT. OFFICE CABIN - DAY" },
+  { "type": "action", "text": "Arjun delivery bag rakhta hai. Vikram file phenkta hai." },
+  { "type": "dialogue", "character": "Vikram", "text": "Tum jaise delivery boys ki aukaat kya hai, bolo?" },
+  { "type": "dialogue", "character": "Arjun", "text": "Aukaat toh kal board meeting mein pata chalegi, sir." },
+  { "type": "action", "text": "Vikram hasta hai, phir phone par message dekhta hai." },
+  { "type": "dialogue", "character": "Vikram", "parenthetical": "[shocked]", "text": "Yeh... yeh shares tumhare naam pe kaise?" }
+], "language": "hinglish" }

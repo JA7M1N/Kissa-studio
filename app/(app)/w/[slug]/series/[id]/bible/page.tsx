@@ -26,6 +26,10 @@ export default async function BiblePage({ params }: { params: Promise<{ slug: st
           paywall at ep {s.format.paywall_episode} ·{" "}
           <Link className="underline" href={`/w/${slug}/series/${s.id}/beats`}>
             Beat planner
+          </Link>{" "}
+          ·{" "}
+          <Link className="underline" href={`/w/${slug}/series/${s.id}/episodes`}>
+            Episodes
           </Link>
         </p>
       </div>

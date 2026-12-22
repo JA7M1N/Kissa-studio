@@ -1,0 +1,8 @@
+{ "blocks": [
+  { "type": "scene", "text": "INT. VEEDU - NIGHT" },
+  { "type": "dialogue", "character": "Kavya", "text": "Idhu appavoda kaiyezhuthu thaane?" },
+  { "type": "hook_marker" },
+  { "type": "dialogue", "character": "Surya", "text": "Aamaa. Aana avar irandhu pathu varusham aachu." },
+  { "type": "cliffhanger_marker" },
+  { "type": "action", "text": "The letter is dated yesterday." }
+], "language": "ta" }

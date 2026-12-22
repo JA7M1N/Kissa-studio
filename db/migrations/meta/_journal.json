@@ -50,6 +50,13 @@
       "when": 1797263780774,
       "tag": "0006_series_paywall",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797964491150,
+      "tag": "0007_episode_summary",
+      "breakpoints": true
     }
   ]
 }

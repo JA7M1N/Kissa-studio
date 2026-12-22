@@ -297,6 +297,8 @@ export const episodes = pgTable(
     scores: jsonb("scores").notNull().default({}),
     status: episodeStatusEnum("status").notNull().default("planned"),
     assignee_id: uuid("assignee_id"),
+    /** ≤120-word recap used as the rolling "story so far" for later episodes. */
+    summary: text("summary"),
     current_version_id: uuid("current_version_id").references(
       (): AnyPgColumn => scriptVersions.id,
       { onDelete: "set null" },
