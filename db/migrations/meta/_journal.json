@@ -78,6 +78,13 @@
       "when": 1797968458660,
       "tag": "0010_voices_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797972272365,
+      "tag": "0011_compliance",
+      "breakpoints": true
     }
   ]
 }

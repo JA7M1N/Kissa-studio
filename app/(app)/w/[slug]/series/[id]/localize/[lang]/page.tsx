@@ -6,7 +6,11 @@ import { reviewData } from "@/lib/server/localization";
 import { seriesDisplayTitle } from "@/lib/server/series";
 import { ReviewDesk } from "./review-desk";
 
-export default async function LocalizePage({ params }: { params: Promise<{ slug: string; id: string; lang: string }> }) {
+export default async function LocalizePage({
+  params,
+}: {
+  params: Promise<{ slug: string; id: string; lang: string }>;
+}) {
   const { slug, id, lang } = await params;
   const { workspace, member } = await pageContext(slug);
   const data = await reviewData(workspace.id, id, lang).catch((e) => {
@@ -19,7 +23,11 @@ export default async function LocalizePage({ params }: { params: Promise<{ slug:
       seriesId={id}
       title={seriesDisplayTitle(data.series)}
       sourceLanguage={data.series.language}
-      localization={{ id: data.localization.id, target_language: data.localization.target_language, status: data.localization.status }}
+      localization={{
+        id: data.localization.id,
+        target_language: data.localization.target_language,
+        status: data.localization.status,
+      }}
       initial={JSON.parse(JSON.stringify(data.lines))}
       canEdit={can(member, "localize")}
       canApprove={can(member, "approve_translation")}

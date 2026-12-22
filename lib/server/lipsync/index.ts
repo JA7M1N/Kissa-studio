@@ -13,6 +13,7 @@ import {
   workspaces,
 } from "@/db/schema";
 import { can } from "@/lib/authz";
+import { makeDeclaration } from "@/lib/compliance";
 import { hasFlag } from "@/lib/flags";
 import {
   estimateLipsync,
@@ -31,6 +32,7 @@ import type { Actor } from "../editor";
 import { env } from "../env";
 import { AppError } from "../errors";
 import { enqueue } from "../jobs";
+import { episodeSources } from "../dub";
 import { storage as defaultStorage, type ObjectStorage } from "../storage";
 import { syncTerminal, verifySyncSignature, type SyncGeneration } from "./sync";
 
@@ -82,7 +84,9 @@ export async function dubbedVideo(
   const mix = assets.find((a) => (a.metadata as { role?: string }).role === "mix");
   if (!video || !mix)
     throw new AppError("CONFLICT", "Lip-sync needs a dub made from an uploaded video");
-  return { loc: loc.loc, dub: job, video, mix };
+  // Cut from the clean upload (no burned-in label); the dub video is the fallback.
+  const source = (await episodeSources(workspaceId, episodeId, database)).source_video ?? video;
+  return { loc: loc.loc, dub: job, video, mix, source };
 }
 
 async function assertEnabled(database: DB, workspaceId: string) {
@@ -156,8 +160,18 @@ export async function startLipsync(
   await assertEnabled(database, actor.workspaceId);
   if (!(deps.syncConfigured ?? Boolean(env().SYNC_API_KEY)))
     throw new AppError("CONFLICT", "Lip-sync isn't configured (SYNC_API_KEY)");
-  const { loc, dub, video } = await dubbedVideo(database, actor.workspaceId, locId, episodeId);
+  const { loc, dub, video, mix, source } = await dubbedVideo(
+    database,
+    actor.workspaceId,
+    locId,
+    episodeId,
+  );
   const input = lipsyncStartInput.parse(raw);
+  if (input.declaration !== true)
+    throw new AppError(
+      "DECLARATION_REQUIRED",
+      "Confirm that the lip-synced video is AI-generated and will be labelled",
+    );
   const fps = ((video.metadata as { fps?: number }).fps as number | undefined) ?? 25;
   const estimate = await estimateFor(
     input,
@@ -181,7 +195,10 @@ export async function startLipsync(
         model: input.model,
         estimate,
         dub_job_id: dub.id,
-        source_asset_id: video.id,
+        source_asset_id: source.id,
+        mix_asset_id: mix.id,
+        voice_ids: (video.metadata as { voice_ids?: string[] }).voice_ids ?? [],
+        declaration: makeDeclaration(actor.userId),
         rejected: [],
       },
     })
@@ -315,7 +332,7 @@ export async function lipsyncState(
       .select()
       .from(mediaAssets)
       .where(eq(mediaAssets.id, row.output_asset_id));
-    if (a) url = await (deps.storage ?? defaultStorage()).presignGet(a.storage_key, 3600);
+    if (a && !a.disabled_at) url = await (deps.storage ?? defaultStorage()).presignGet(a.storage_key, 3600);
   }
   return {
     id: row.id,

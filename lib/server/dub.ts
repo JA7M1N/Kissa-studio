@@ -1,4 +1,5 @@
 import "server-only";
+import { makeDeclaration, type UserDeclaration } from "@/lib/compliance";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { dubJobs, episodes, localizations, mediaAssets, series as seriesTable, translatedLines } from "@/db/schema";
 import { can } from "@/lib/authz";
@@ -104,6 +105,8 @@ export interface DubJobData {
   takes?: Record<string, number>;
   gapMs?: number;
   slackMs?: number;
+  /** The exporter's AI-content declaration (Prompt 16), copied into each manifest. */
+  declaration?: UserDeclaration | null;
 }
 
 /** Enqueue 'dub.episode' per episode (all approved-translation episodes by default). At most 2 run at once per workspace. */
@@ -111,6 +114,8 @@ export async function startDubbing(actor: Actor, locId: string, raw: unknown, de
   if (!can({ role: actor.role }, "localize")) throw new AppError("FORBIDDEN", "You can't start dubbing");
   const database = deps.database ?? defaultDb();
   const input = dubStartInput.parse(raw ?? {});
+  if (input.declaration !== true) throw new AppError("DECLARATION_REQUIRED", "Confirm that the dub is AI-generated and will be labelled");
+  const declaration = makeDeclaration(actor.userId);
   const loc = await locInWorkspace(database, actor.workspaceId, locId);
   let ids = input.episode_ids;
   if (!ids?.length) {
@@ -126,7 +131,7 @@ export async function startDubbing(actor: Actor, locId: string, raw: unknown, de
   const send = deps.enqueueFn ?? enqueue;
   const jobIds: string[] = [];
   for (const episodeId of ids) {
-    const data: DubJobData = { workspaceId: actor.workspaceId, userId: actor.userId, localizationId: loc.id, episodeId, takes: input.takes, gapMs: input.gap_ms, slackMs: input.slack_ms };
+    const data: DubJobData = { workspaceId: actor.workspaceId, userId: actor.userId, localizationId: loc.id, episodeId, takes: input.takes, gapMs: input.gap_ms, slackMs: input.slack_ms, declaration };
     jobIds.push(await send("dub.episode", data, { retryLimit: 1, group: { id: actor.workspaceId } }));
   }
   await audit({ workspaceId: actor.workspaceId, actorId: actor.userId, action: "dub.started", target: { type: "localization", id: loc.id }, payload: { episodes: ids.length } }, database);
@@ -155,7 +160,7 @@ export async function qaData(workspaceId: string, locId: string, episodeId: stri
     : [];
   const store = deps.storage ?? defaultStorage();
   const urls: Record<string, string> = {};
-  for (const a of assets) urls[(a.metadata as { role: string }).role] = await store.presignGet(a.storage_key, 3600);
+  for (const a of assets) if (!a.disabled_at) urls[(a.metadata as { role: string }).role] = await store.presignGet(a.storage_key, 3600);
   const lines = await database.select().from(translatedLines).where(and(eq(translatedLines.localization_id, loc.id), eq(translatedLines.episode_id, ep.id)));
   return {
     localization: loc,

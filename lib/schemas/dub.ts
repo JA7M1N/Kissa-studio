@@ -25,6 +25,8 @@ export const dubStartInput = z.object({
   takes: z.record(z.string().max(40), z.number().int().min(0).max(50)).optional(),
   gap_ms: z.number().int().min(0).max(2000).optional(),
   slack_ms: z.number().int().min(0).max(1000).optional(),
+  /** The exporter confirmed the AI-generated content declaration (required). */
+  declaration: z.boolean().optional(),
 });
 
 export interface DubLineLog {

@@ -6,7 +6,11 @@ import { seriesDisplayTitle } from "@/lib/server/series";
 import { castingData } from "@/lib/server/voices";
 import { CastingBoard } from "./casting-board";
 
-export default async function CastPage({ params }: { params: Promise<{ slug: string; id: string; lang: string }> }) {
+export default async function CastPage({
+  params,
+}: {
+  params: Promise<{ slug: string; id: string; lang: string }>;
+}) {
   const { slug, id, lang } = await params;
   const { workspace, member } = await pageContext(slug);
   const d = await castingData(workspace.id, id, lang).catch((e) => {

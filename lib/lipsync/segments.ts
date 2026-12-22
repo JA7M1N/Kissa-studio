@@ -15,6 +15,8 @@ export type Segment = z.infer<typeof segmentSchema>;
 export const lipsyncStartInput = z.object({
   model: z.enum(LIPSYNC_MODELS).default("lipsync-2-pro"),
   segments: z.array(segmentSchema).min(1).max(20),
+  /** The exporter confirmed the AI-generated content declaration (required to submit). */
+  declaration: z.boolean().optional(),
 });
 
 /** Sorted, non-overlapping, 1–30 s each, inside the video. Returns a problem or null. */

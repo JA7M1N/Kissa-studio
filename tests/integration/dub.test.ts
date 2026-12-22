@@ -135,11 +135,11 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("dubbing pipeline", () => {
   afterAll(async () => ctx?.client.end());
 
   it("refuses until every line is approved and cast", async () => {
-    await expect(startDubbing(actor, locId, {}, { database: ctx.db, enqueueFn: async () => "j" })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(startDubbing(actor, locId, { declaration: true }, { database: ctx.db, enqueueFn: async () => "j" })).rejects.toMatchObject({ code: "CONFLICT" });
     await expect(runDub({ workspaceId: wsId, userId, localizationId: locId, episodeId: epId }, deps())).rejects.toMatchObject({ code: "CONFLICT" });
     await ctx.db.update(s.translatedLines).set({ status: "approved" }).where(eq(s.translatedLines.block_id, "d2"));
     const sent: unknown[] = [];
-    const out = await startDubbing(actor, locId, {}, { database: ctx.db, enqueueFn: async (_n, _d, o) => (sent.push(o), "j1") });
+    const out = await startDubbing(actor, locId, { declaration: true }, { database: ctx.db, enqueueFn: async (_n, _d, o) => (sent.push(o), "j1") });
     expect(out.episode_ids).toEqual([epId]);
     expect(sent[0]).toMatchObject({ group: { id: wsId } });
   });
@@ -208,6 +208,12 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("dubbing pipeline", () => {
     expect(p.streams.map((x) => x.type).sort()).toEqual(["audio", "video"]);
     expect(p.streams.find((x) => x.type === "audio")!.codec).toBe("aac");
     expect(Math.abs(p.duration_ms - 6000)).toBeLessThan(100);
+    // Prompt 16: labelled, tagged and backed by a manifest
+    expect(p.tags).toMatchObject({ kissa_ai_generated: "true", kissa_ai_components: "dub", kissa_models: "tts:sarvam" });
+    const [m] = await ctx.db.select().from(s.complianceManifests).where(eq(s.complianceManifests.asset_id, video.id));
+    expect(m).toMatchObject({ id: p.tags!.kissa_manifest_id, label_applied: true, metadata_embedded: true });
+    const srtAsset = (await ctx.db.select().from(s.mediaAssets).where(eq(s.mediaAssets.workspace_id, wsId))).find((a) => (a.metadata as { role?: string }).role === "srt" && (a.metadata as { dub_job_id?: string }).dub_job_id === r.dub_job_id)!;
+    expect(JSON.parse(store.objects.get(`${srtAsset.storage_key}.provenance.json`)!.toString()).kissa_ai_generated).toBe(true);
     const qa = await qaData(wsId, locId, epId, { database: ctx.db, storage: store });
     expect(Object.keys(qa.urls).sort()).toEqual(["dialogue_stem", "mix", "srt", "video"]);
     expect(await approveDub(actor, locId, epId, ctx.db)).toMatchObject({ status: "approved" });

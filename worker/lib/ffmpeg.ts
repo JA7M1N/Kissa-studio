@@ -48,6 +48,7 @@ export const ffmpeg = (args: string[], timeoutMs?: number) => run(FFMPEG, ["-hid
 
 export interface Probe {
   duration_ms: number;
+  tags?: Record<string, string>;
   streams: { type: string; codec: string; sample_rate?: number; channels?: number; width?: number; height?: number; fps?: number; frames?: number }[];
 }
 
@@ -61,11 +62,12 @@ function rate(r?: string): number | undefined {
 export async function probe(file: string): Promise<Probe> {
   const { stdout } = await run(FFPROBE, ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", file], 30_000);
   const j = JSON.parse(stdout) as {
-    format?: { duration?: string };
+    format?: { duration?: string; tags?: Record<string, string> };
     streams?: { codec_type: string; codec_name: string; sample_rate?: string; channels?: number; width?: number; height?: number; avg_frame_rate?: string; r_frame_rate?: string; nb_frames?: string }[];
   };
   return {
     duration_ms: Math.round(Number(j.format?.duration ?? 0) * 1000),
+    tags: Object.fromEntries(Object.entries(j.format?.tags ?? {}).map(([k, v]) => [k.toLowerCase(), v])),
     streams: (j.streams ?? []).map((s) => ({
       type: s.codec_type,
       codec: s.codec_name,
