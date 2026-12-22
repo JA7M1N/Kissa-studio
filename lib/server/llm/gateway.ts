@@ -61,7 +61,7 @@ export function createGateway(deps: GatewayDeps) {
   const now = deps.now ?? (() => new Date());
   const available = new Set(Object.keys(deps.providers) as ProviderId[]);
 
-  async function prepare(req: Pick<GenerateRequest, "workspaceId" | "feature" | "language">): Promise<Route[]> {
+  async function prepare(req: Pick<GenerateRequest, "workspaceId" | "feature" | "language" | "avoidProviders">): Promise<Route[]> {
     const settings = await deps.store.settings(req.workspaceId);
     const budget = settings.monthly_llm_budget_paise ?? DEFAULT_MONTHLY_BUDGET_PAISE;
     const spent = await deps.store.monthToDateCostPaise(req.workspaceId, now());
@@ -71,7 +71,11 @@ export function createGateway(deps: GatewayDeps) {
         `This workspace has used its AI budget for the month (₹${(spent / 100).toFixed(2)} of ₹${(budget / 100).toFixed(2)}). An admin can raise it in settings.`,
       );
     }
-    const routes = resolveRoute(req.feature, req.language, settings, available);
+    let routes = resolveRoute(req.feature, req.language, settings, available);
+    if (req.avoidProviders?.length) {
+      const avoid = new Set(req.avoidProviders);
+      routes = [...routes.filter((r) => !avoid.has(r.provider)), ...routes.filter((r) => avoid.has(r.provider))];
+    }
     if (routes.length === 0) {
       throw new AppError("LLM_ALL_ROUTES_FAILED", `No configured provider can serve ${req.feature}`);
     }

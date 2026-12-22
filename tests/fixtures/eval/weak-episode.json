@@ -1,0 +1,10 @@
+{ "blocks": [
+  { "id": "b1", "type": "scene", "text": "आंतरिक. मीरा का घर - सुबह" },
+  { "id": "b2", "type": "action", "text": "मीरा चाय बनाती है। धूप खिड़की से आती है।" },
+  { "id": "b3", "type": "dialogue", "character": "Meera", "text": "आज का दिन अत्यंत मनोहर प्रतीत होता है।" },
+  { "id": "b4", "type": "hook_marker" },
+  { "id": "b5", "type": "dialogue", "character": "Arjun", "text": "हाँ, मौसम अच्छा है।" },
+  { "id": "b6", "type": "dialogue", "character": "Meera", "text": "चलो, सब ठीक हो गया। अब कोई परेशानी नहीं है।" },
+  { "id": "b7", "type": "cliffhanger_marker" },
+  { "id": "b8", "type": "action", "text": "दोनों मुस्कुराते हैं।" }
+], "language": "hi", "script": "Deva", "est_total_ms": 14000 }

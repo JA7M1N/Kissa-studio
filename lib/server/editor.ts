@@ -61,14 +61,14 @@ export function canEdit(actor: Pick<Actor, "role" | "userId">, ep: Pick<Episode,
   return can({ role: actor.role }, "write_scripts") && (ep.assignee_id === null || ep.assignee_id === actor.userId);
 }
 
-function assertEditable(actor: Actor, ep: Episode) {
+export function assertEditable(actor: Actor, ep: Episode) {
   if ((LOCKED_STATUSES as readonly string[]).includes(ep.status)) {
     throw new AppError("CONFLICT", "This episode is approved and read-only. Reopen it to edit.");
   }
   if (!canEdit(actor, ep)) throw new AppError("FORBIDDEN", "You can't edit this episode");
 }
 
-function lockHeldByOther(ep: Episode, userId: string, now = Date.now()) {
+export function lockHeldByOther(ep: Episode, userId: string, now = Date.now()) {
   return !!ep.edit_lock_user && ep.edit_lock_user !== userId && !!ep.edit_lock_at && now - ep.edit_lock_at.getTime() < LOCK_TTL_MS;
 }
 
