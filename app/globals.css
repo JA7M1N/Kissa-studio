@@ -93,3 +93,23 @@
 .script-Gujr { font-family: var(--font-noto-gujr), var(--font-noto-latn), sans-serif; }
 .script-Guru { font-family: var(--font-noto-guru), var(--font-noto-latn), sans-serif; }
 .script-Orya { font-family: var(--font-noto-orya), var(--font-noto-latn), sans-serif; }
+
+/* Script editor blocks (components/script-editor) */
+.script-editor .ProseMirror { outline: none; min-height: 60vh; padding: 1rem 0 1rem 6rem; }
+.script-editor .sb { position: relative; margin: 0.25rem 0; padding: 0.125rem 0.5rem; border-radius: 0.25rem; line-height: 1.7; }
+.script-editor .sb-scene { font-weight: 700; text-transform: uppercase; margin-top: 1rem; }
+.script-editor .sb-action { color: var(--muted-foreground); }
+.script-editor .sb-dialogue { margin-left: 4rem; margin-right: 3rem; }
+.script-editor .sb-dialogue::before { content: attr(data-character); display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--primary); }
+.script-editor .sb-dialogue[data-parenthetical]::before { content: attr(data-character) " " attr(data-parenthetical); }
+.script-editor .sb-onscreen_text { text-align: center; font-style: italic; border: 1px dashed var(--border); }
+.script-editor .sb-onscreen_text::before, .script-editor .sb-scene::before, .script-editor .sb-action::before { content: attr(data-label); position: absolute; left: -5.5rem; width: 5rem; text-align: right; font-size: 0.65rem; color: var(--muted-foreground); text-transform: uppercase; top: 0.35rem; font-style: normal; font-weight: 400; }
+.script-editor .sb-marker { margin: 0.5rem 0; padding: 0.125rem 0.5rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; border-radius: 0.25rem; user-select: none; }
+.script-editor .sb-marker::after { content: attr(data-label); }
+.script-editor .sb-hook_marker { background: #dcfce7; color: #166534; }
+.script-editor .sb-cliffhanger_marker { background: #fee2e2; color: #991b1b; }
+.script-editor .sb.has-comment { background: #fef9c3; }
+.script-editor .ProseMirror-selectednode { outline: 2px solid var(--ring); }
+.diff-del { background: #fee2e2; text-decoration: line-through; }
+.diff-ins { background: #dcfce7; }
+.watermark { pointer-events: none; position: fixed; inset: 0; display: flex; flex-wrap: wrap; align-content: space-around; justify-content: space-around; opacity: 0.08; font-size: 1.25rem; font-weight: 700; transform: rotate(-24deg); z-index: 50; overflow: hidden; }

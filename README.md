@@ -140,3 +140,15 @@ pnpm lint && pnpm typecheck && pnpm test
 - Pipeline (`lib/server/scripts.ts`): context (beat, cast with speech styles and catchphrases, glossary, last 3 episode summaries, up to 3 style-memory examples when the workspace has samples in that language) → `script.draft` → wrong-script check (retry once if more than 20% of dialogue letters are in the wrong script; English words are allowed up to 40%) → hook/cliffhanger markers ensured → length guard (graphemes ÷ chars-per-second, 2 s per action block; up to two tighten/expand rewrites when outside the range by more than 15%) → colloquial register pass for ta/te/kn/ml/bn/mr or a Hindi dialect (Sarvam route; rejected if dialogue length changes by more than 10%) → continuity check (stored, not applied) → ≤120-word summary into `episodes.summary` → new `script_versions` row.
 - Speaking rate defaults to 14 graphemes/s; override per language in `workspace.settings.speech_rates` (e.g. `{"hi": 13}`) until TTS calibrates it.
 - Indic text renders with Noto Sans per script (`app/fonts.ts`, `.script-<Script>` classes, `components/app/script-text.tsx` sets `lang`).
+
+### Script editor (prompt 9)
+
+- `/w/:slug/series/:id/episodes/:eid`: TipTap editor with script nodes (`components/script-editor`). Tab cycles block type, Enter after a dialogue line starts the other speaker's line, `@` opens the character picker. Editor JSON ⇄ script content in `lib/script/convert.ts`.
+- Hindi input: the OS keyboard/IME is primary; an optional "Translit" toggle (off by default) turns Roman words into Devanagari as you type (`lib/script/translit.ts`).
+- Sidebar: beat, live length bar against the target range, hook/cliffhanger checks, characters, glossary, comments.
+- Versions: local autosave every 10 s (browser storage) and explicit "Save version". `ai_share_pct` = share of graphemes unchanged from the last AI version (grapheme-level diff-match-patch, `lib/script/diff.ts`). History drawer: label milestones, word-level side-by-side diff, restore (always a new version).
+- AI on selection: punchier, more colloquial, shorter, stronger cliffhanger or a custom instruction; shown as a suggestion to accept or reject.
+- Comments on a selection (block id + quote), replies, resolve, @mentions → `notifications` (bell in the header). Reviewers comment but cannot edit.
+- Workflow: Submit for review → Approve (sets the approved version, read-only) or Request changes; Reopen is audited.
+- Client review links: `POST /api/w/:slug/series/:id/review-links {expires_in_days, episodes}` returns a one-time token (stored hashed). `/r/:token` shows approved scripts with a viewer watermark; guests comment with name + email. Expired or revoked links answer 410.
+- One editor at a time: a soft lock (`episodes.edit_lock_user`, 60 s heartbeat, takeover audited) plus Supabase Realtime presence on `episode:<id>`.

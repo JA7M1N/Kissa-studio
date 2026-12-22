@@ -101,3 +101,9 @@ export async function workspaceContextWith(slug: string, capability: Capability)
   return ctx;
 }
 
+
+/** The acting member for service calls that check permissions themselves. */
+export async function actorFor(slug: string) {
+  const ctx = await workspaceContext(slug);
+  return { ctx, actor: { workspaceId: ctx.workspace.id, userId: ctx.user.id, role: ctx.member.role } };
+}

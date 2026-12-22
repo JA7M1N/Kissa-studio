@@ -42,6 +42,8 @@ const draftBlock = z.discriminatedUnion("type", [
 ]);
 export type DraftBlock = z.infer<typeof draftBlock>;
 export const draftOutputSchema = z.object({ blocks: z.array(draftBlock).min(3) });
+/** A rewritten selection may be a single line. */
+export const selectionOutputSchema = z.object({ blocks: z.array(draftBlock).min(1) });
 
 export const continuityOutputSchema = z.object({
   issues: z.array(z.object({ block_id: z.string(), issue: text(600), fix: text(600) })),
