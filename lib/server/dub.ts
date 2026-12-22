@@ -162,6 +162,7 @@ export async function qaData(workspaceId: string, locId: string, episodeId: stri
     episode: ep,
     job: job ? { id: job.id, status: job.status, cost_paise: job.cost_paise, logs: job.logs as { lines?: DubLineLog[]; warnings?: string[]; mode?: string }, finished_at: job.finished_at } : null,
     urls,
+    video_duration_ms: assets.find((a) => (a.metadata as { role?: string }).role === "video")?.duration_ms ?? null,
     lines,
     sources: Object.fromEntries(Object.entries(await episodeSources(workspaceId, ep.id, database)).map(([k, v]) => [k, { id: v!.id, filename: (v!.metadata as { filename?: string }).filename, duration_ms: v!.duration_ms }])),
   };

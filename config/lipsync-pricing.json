@@ -1,0 +1,10 @@
+{
+  "$comment": "sync.so bills output frames x the model's per-frame rate. Base (Hobbyist/Creator) rates, per-second figures are at 25 fps. customer_per_second_paise is what we charge (Prompt 17 plans can override).",
+  "fps_assumed": 25,
+  "customer_per_second_paise": 1500,
+  "models": [
+    { "model": "lipsync-2-pro", "per_frame_usd": 0.00333, "verified_on": "2026-12-23", "source": "sync.so/docs/product/billing ($0.083/sec at 25 fps)" },
+    { "model": "sync-3", "per_frame_usd": 0.00532, "verified_on": "2026-12-23", "source": "sync.so/docs/product/billing ($0.133/sec at 25 fps)" },
+    { "model": "lipsync-2", "per_frame_usd": 0.002, "verified_on": "2026-12-23", "source": "sync.so/docs/product/billing ($0.05/sec at 25 fps)" }
+  ]
+}

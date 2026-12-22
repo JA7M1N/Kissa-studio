@@ -29,6 +29,8 @@ export const envSchema = z.object({
   /** Comma-separated emails allowed into /admin (platform staff). */
   PLATFORM_ADMIN_EMAILS: optional,
   SYNC_API_KEY: optional,
+  /** sync.so webhook signing secret (whsec_...); webhooks are refused without it in production. */
+  SYNC_WEBHOOK_SECRET: optional,
   RESEND_API_KEY: optional,
   RAZORPAY_KEY_ID: required,
   RAZORPAY_KEY_SECRET: required,
