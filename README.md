@@ -237,3 +237,13 @@ Product behaviour for the India IT Amendment Rules 2026, not legal advice (TODO:
 - **Invoices**: one per payment with the GST split (CGST+SGST when the customer's GSTIN or billing state matches `BUSINESS_STATE`, else IGST), numbered `KS/<FY>/000001`, rendered to PDF by the worker and emailed to the invoice email.
 
 Env: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `BUSINESS_LEGAL_NAME`, `BUSINESS_GSTIN`, `BUSINESS_ADDRESS`, `BUSINESS_STATE`, optional `INVOICE_PREFIX`.
+
+### Onboarding, Hook Checker and landing (prompt 18)
+
+- **Checklist** on the workspace home (`settings.onboarding`): platform profile → series → bible → scored beat map → episode 1 draft → invite (+ style scripts and a localization on Studio plans). Each step is computed from real data and its first-done time is kept, for activation metrics. **Load sample series** builds a full Hinglish demo (bible, 12 scored episodes, drafted ep 1) from `lib/sample/` with no model calls; it doesn't use a plan slot or tick the user's own steps.
+- **Platform profiles** at Settings → Platform profiles with presets (Standard 90 s × 60, paywall 11; Short 45 s × 80, paywall 10; Branded 60 s × 10, no paywall) or custom.
+- **Hindi UI**: `next-intl` with `messages/en.json` and `messages/hi.json` (navigation, onboarding, errors, public pages). Switcher in the header; the choice is a `NEXT_LOCALE` cookie. Scripts keep their own language.
+- **Hook Checker** at `/hook-checker` (no login): one episode up to 2,500 graphemes, language, episode and paywall position → hook and cliffhanger scores and 3 fixes (`prompts/hookcheck.public/v2.md`). 5 checks a day per IP and per device cookie (`public_usage`, IPs stored hashed), Cloudflare Turnstile when keys are set, usage billed to an internal `kissa-public-tools` workspace with its own budget cap. Script text and fixes are deleted after 24 hours by the hourly `public.purge` job; scores and language stay. Result pages have a share card (`next/og`).
+- **Landing** at `/` and `/hi` (static): hero, problem, how it works, format features, languages, compliance, writer credit, pricing generated from `config/plans.json`, FAQ, demo form (`leads` table, emailed to `FOUNDER_EMAIL`) and `CAL_LINK`. `sitemap.xml` and `robots.txt` included. Screenshots are an HTML placeholder until real ones exist.
+
+Env: `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_HASH_SALT`, `FOUNDER_EMAIL`, `CAL_LINK`.

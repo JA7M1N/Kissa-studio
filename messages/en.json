@@ -1,0 +1,287 @@
+{
+  "common": {
+    "language": "Language",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "startFree": "Start free",
+    "bookDemo": "Book a demo",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "loading": "Working…",
+    "dismiss": "Hide",
+    "show": "Show"
+  },
+  "nav": {
+    "home": "Home",
+    "series": "Series",
+    "styleMemory": "Style memory",
+    "evaluator": "Evaluator",
+    "consent": "Consent",
+    "members": "Members",
+    "audit": "Audit log",
+    "billing": "Billing",
+    "platforms": "Platform profiles",
+    "hookChecker": "Hook Checker",
+    "pricing": "Pricing",
+    "features": "Features",
+    "faq": "FAQ"
+  },
+  "errors": {
+    "RATE_LIMITED": "Too many tries. Please wait and try again.",
+    "PLAN_LIMIT": "Your plan doesn't include this. Upgrade in Settings → Billing.",
+    "INSUFFICIENT_CREDITS": "Not enough credits. Buy a pack in Settings → Billing.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "UNAUTHORIZED": "Please sign in again.",
+    "NOT_FOUND": "Not found.",
+    "VALIDATION": "Please check the highlighted fields.",
+    "BAD_REQUEST": "That didn't work. Please check and try again.",
+    "CONFLICT": "That already exists or changed. Refresh and try again.",
+    "LLM_BUDGET_EXCEEDED": "The AI budget for this month is used up.",
+    "INTERNAL": "Something went wrong. Please try again.",
+    "network": "Couldn't reach Kissa. Check your connection."
+  },
+  "onboarding": {
+    "title": "Get your first series moving",
+    "progress": "{done} of {total} done",
+    "complete": "All set. Your writers' room is ready.",
+    "next": "Next",
+    "loadSample": "Load sample series",
+    "sampleLoaded": "Open the sample series",
+    "sampleHint": "A finished Hinglish example: bible, 12-episode scored beat map and a drafted episode 1.",
+    "steps": {
+      "profile": {
+        "title": "Create a platform profile",
+        "hint": "Episode length, count and paywall for the platform you write for."
+      },
+      "series": {
+        "title": "Create your first series",
+        "hint": "A one-line concept, genre and language is enough."
+      },
+      "bible": {
+        "title": "Generate the bible",
+        "hint": "Premise, characters, world, twists and glossary."
+      },
+      "beats": {
+        "title": "Generate the beat map",
+        "hint": "Every episode with hook, escalation and cliffhanger, scored."
+      },
+      "draft": {
+        "title": "Draft episode 1",
+        "hint": "A full script in your series language."
+      },
+      "invite": {
+        "title": "Invite a teammate",
+        "hint": "Writers, head writer or a client reviewer."
+      },
+      "style": {
+        "title": "Upload style scripts",
+        "hint": "Your past scripts teach Kissa your house voice."
+      },
+      "localization": {
+        "title": "Try localization on one episode",
+        "hint": "Translate, subtitle or dub an approved episode."
+      }
+    }
+  },
+  "profiles": {
+    "title": "Platform profiles",
+    "intro": "A profile sets episode length, episode count and the paywall for a platform or client.",
+    "note": "Platforms rarely publish their specs. Ask your commissioning editor for episode length, count and paywall position.",
+    "presets": "Start from a preset",
+    "custom": "Custom",
+    "name": "Name",
+    "secondsMin": "Shortest episode (s)",
+    "secondsMax": "Longest episode (s)",
+    "episodeCount": "Episodes",
+    "paywall": "Paywall at episode",
+    "noPaywall": "0 = no paywall",
+    "create": "Create profile",
+    "empty": "No profiles yet.",
+    "summary": "{min}–{max} s × {count} eps",
+    "paywallAt": "paywall {ep}",
+    "paywallNone": "no paywall",
+    "preset": {
+      "standard": "Standard: 90 s × 60 eps, paywall 11",
+      "short": "Short: 45 s × 80 eps, paywall 10",
+      "branded": "Branded: 60 s × 10 eps, no paywall"
+    }
+  },
+  "hookChecker": {
+    "title": "Free Hook Checker",
+    "subtitle": "Paste one micro-drama episode. Get a hook score, a cliffhanger score and the top 3 fixes in under a minute.",
+    "script": "Episode script",
+    "scriptPlaceholder": "Paste one episode (up to 2,500 characters)…",
+    "count": "{n} / {max} characters",
+    "language": "Language",
+    "episode": "Episode number",
+    "paywall": "Paywall at episode",
+    "paywallHelp": "0 if there's no paywall",
+    "submit": "Check my hook",
+    "remaining": "{n} free checks left today",
+    "privacy": "We delete your script text after 24 hours and keep only the scores. We never train on it.",
+    "hook": "Hook",
+    "cliffhanger": "Cliffhanger",
+    "fixes": "Top 3 fixes",
+    "outOf": "/10",
+    "share": "Share result",
+    "copied": "Link copied",
+    "cta": "Plan your whole series →",
+    "ctaSub": "Sign up free: bible, 60-episode beat map, drop-off and paywall checks.",
+    "purged": "The detailed notes were deleted after 24 hours. Scores stay.",
+    "resultTitle": "Hook Checker result",
+    "cardLine": "My hook scored {score}/10 on Kissa Hook Checker",
+    "tryAgain": "Check another episode",
+    "notFound": "This result doesn't exist."
+  },
+  "demo": {
+    "title": "Book a demo",
+    "intro": "Tell us about your studio. We'll reply within one working day.",
+    "name": "Your name",
+    "email": "Work email",
+    "phone": "Phone / WhatsApp (optional)",
+    "studio": "Studio or agency",
+    "role": "Your role",
+    "platforms": "Platforms you deliver to",
+    "platformsHint": "Comma-separated",
+    "volume": "Series per month",
+    "languages": "Languages you need",
+    "submit": "Request a demo",
+    "thanks": "Thanks! We'll be in touch within one working day.",
+    "calendar": "Or pick a slot now"
+  },
+  "landing": {
+    "metaTitle": "Kissa Studio: the AI writers' room for Indian micro-drama",
+    "metaDescription": "Bible to 60 hook-and-cliffhanger episodes to a Tamil dub in a week. Built for vertical micro-drama studios, agencies and writers.",
+    "heroTitle": "Your writers' room, at micro-drama speed",
+    "heroSub": "Bible to 60 episodes to a Tamil dub, in a week.",
+    "heroNote": "For production houses, branded-content agencies and freelance writers making vertical 9:16 series.",
+    "tryHookChecker": "Try the free Hook Checker",
+    "screenshotAlt": "Kissa Studio beat map with hook and cliffhanger scores per episode",
+    "problemTitle": "Micro-drama is a volume game",
+    "problems": [
+      {
+        "title": "3–6 day deadlines",
+        "body": "Platforms commission a full season and want scripts in days, not months."
+      },
+      {
+        "title": "45–100 episodes",
+        "body": "Every one needs a 3-second hook, an escalation and a cliffhanger that earns the next tap."
+      },
+      {
+        "title": "Multi-language delivery",
+        "body": "Hindi, Hinglish, Tamil, Telugu and more, with subtitles and dubs that sound like people talk."
+      }
+    ],
+    "howTitle": "How it works",
+    "how": [
+      {
+        "title": "Bible",
+        "body": "Premise, characters, world rules, twists and a glossary from one concept line."
+      },
+      {
+        "title": "Beats",
+        "body": "A scored episode map: hook, escalation, cliffhanger for every episode."
+      },
+      {
+        "title": "Scripts",
+        "body": "Drafts in your series language and house style, in a screenplay editor."
+      },
+      {
+        "title": "Doctor",
+        "body": "A rubric-based script doctor flags weak hooks and slow middles."
+      },
+      {
+        "title": "Localize",
+        "body": "Translation with a colloquial register pass, subtitles and AI dubs."
+      },
+      {
+        "title": "Deliver",
+        "body": "Fountain, PDF, Excel and a labelled delivery package."
+      }
+    ],
+    "formatTitle": "Built for the format",
+    "format": [
+      {
+        "title": "3-second hook check",
+        "body": "Every opening scored. Weak hooks get a concrete fix."
+      },
+      {
+        "title": "Cliffhanger scoring",
+        "body": "Each episode ends on an open question, not a resolution."
+      },
+      {
+        "title": "Ep 4–7 drop-off guard",
+        "body": "The episodes where viewers leave get a fresh twist or escalation."
+      },
+      {
+        "title": "Ep 11 paywall planner",
+        "body": "The last free episode gets the strongest half-reveal."
+      }
+    ],
+    "languagesTitle": "Languages",
+    "languagesSub": "Write in Hindi or Hinglish, deliver in twelve. Colloquial register passes and human review for South Indian dialogue.",
+    "complianceTitle": "Compliance built in",
+    "compliance": [
+      {
+        "title": "Visible AI labels",
+        "body": "AI-voiced media carries an on-screen label, as the 2026 IT Amendment Rules require."
+      },
+      {
+        "title": "Persistent metadata",
+        "body": "Every file carries provenance tags and a manifest."
+      },
+      {
+        "title": "Consent records",
+        "body": "No cloned voice without a signed consent on file. 2-hour takedown workflow."
+      }
+    ],
+    "creditTitle": "Writers stay credited",
+    "creditBody": "Kissa is a tool for writers, not a replacement. Every version records who wrote what and how much was AI-drafted, so credit and payment follow the work.",
+    "pricingTitle": "Pricing",
+    "pricingSub": "Prices exclude 18% GST. Start with a 14-day free trial.",
+    "perMonth": "/month",
+    "perSeat": "/seat/month",
+    "minutesIncluded": "{n} localization minutes included",
+    "seats": "{n} seats",
+    "unlimitedSeries": "Unlimited active series",
+    "activeSeries": "{n} active series",
+    "languagesIncluded": "{n} languages",
+    "allLanguages": "All languages",
+    "freePlan": "Free",
+    "faqTitle": "Questions",
+    "faq": [
+      {
+        "q": "Who owns the scripts?",
+        "a": "You do. You own every input and every output. Delete a series and it's gone."
+      },
+      {
+        "q": "Do you train AI on my scripts?",
+        "a": "No. Your scripts are never used to train models unless you opt in."
+      },
+      {
+        "q": "What are the AI labelling rules?",
+        "a": "India's IT Amendment Rules 2026 require a visible label and persistent metadata on AI-generated or AI-voiced media, and consent for any cloned voice. Kissa adds both automatically."
+      },
+      {
+        "q": "Which languages work?",
+        "a": "Writing in Hindi, Hinglish and Indian English; Tamil, Telugu, Kannada, Bengali and Marathi; localization into Malayalam, Gujarati, Punjabi and Odia too."
+      }
+    ],
+    "ctaTitle": "Plan your next series this week",
+    "ctaSub": "Start free, or book a 20-minute demo with the founder.",
+    "footer": "Made in India for vertical storytellers.",
+    "report": "Report AI content",
+    "hindiVersion": "हिन्दी",
+    "englishVersion": "English",
+    "featureNames": {
+      "style_memory": "Style memory",
+      "review_links": "Client review links",
+      "localization": "Localization and dubbing",
+      "lipsync": "Lip-sync (beta)"
+    },
+    "hookCheckerOnly": "Hook Checker only",
+    "customSeats": "From {n} seats",
+    "demoTitle": "Talk to us"
+  }
+}

@@ -22,3 +22,9 @@ export async function creditsExpire() {
   const { expireGrants } = await import("@/lib/server/credits");
   return expireGrants();
 }
+
+/** Cron (hourly): Hook Checker text is deleted 24 h after the check; scores stay. */
+export async function publicPurge() {
+  const { purgePublicText } = await import("@/lib/server/public-tools");
+  return { purged: await purgePublicText() };
+}

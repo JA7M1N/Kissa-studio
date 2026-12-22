@@ -1,4 +1,5 @@
 import "server-only";
+import { positionNote } from "@/lib/hookcheck";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, lte, ne, sql } from "drizzle-orm";
 import type { z } from "zod";
@@ -386,11 +387,22 @@ export async function calibrationCandidates(workspaceId: string, database: DB = 
 // Public Hook Checker (Prompt 18 uses it). Nothing is stored.
 // ---------------------------------------------------------------------------
 
-export async function hookCheckPublic(input: { text: string; language: string }, deps: { gateway: GW; workspaceId: string }): Promise<HookCheck> {
+export async function hookCheckPublic(
+  input: { text: string; language: string; episode_number?: number; paywall_episode?: number },
+  deps: { gateway: GW; workspaceId: string },
+): Promise<HookCheck> {
+  const ep = input.episode_number ?? 1;
+  const paywall = input.paywall_episode ?? 11;
   const out = await structured(
     deps.gateway,
     "hookcheck.public",
-    { language_label: LANGUAGE_LABELS[input.language] ?? input.language, script_text: input.text.slice(0, 6000) },
+    {
+      language_label: LANGUAGE_LABELS[input.language] ?? input.language,
+      script_text: input.text.slice(0, 6000),
+      episode_number: ep,
+      paywall_label: paywall > 0 ? ` (paywall at episode ${paywall})` : " (no paywall)",
+      position_note: positionNote(ep, paywall),
+    },
     hookcheckSchema,
     { workspaceId: deps.workspaceId, language: input.language },
     1200,

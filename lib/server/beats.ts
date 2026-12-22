@@ -137,7 +137,7 @@ export async function runBeatChain(data: BeatJobData, deps: BeatDeps) {
   const database = deps.database ?? defaultDb();
   const c = await seriesCtx(data.workspaceId, data.seriesId, database);
   const n = data.episodeCount ?? c.s.format.episode_count;
-  if (c.s.format.paywall_episode > n) throw new AppError("BAD_REQUEST", "The series must have more episodes than the paywall episode");
+  if (c.s.format.paywall_episode > n + 1) throw new AppError("BAD_REQUEST", "The series must have more episodes than the paywall episode");
   const vars = { ...commonVars(c), episode_count: n, midpoint_episode: Math.round(n / 2) };
   const llm = { workspaceId: data.workspaceId, userId: data.userId, language: c.s.language };
   const batches = Math.ceil(n / GEN_BATCH);
@@ -197,7 +197,7 @@ export function normaliseAllocation(a: Allocation, n: number, paywall: number): 
     let role = e.arc_role;
     if (num <= 3) role = "setup";
     else if (num <= 7) role = "dropoff_guard";
-    if (num === paywall - 1) role = "paywall_halfreveal";
+    if (paywall <= n && num === paywall - 1) role = "paywall_halfreveal";
     if (num === n) role = "finale";
     return { ...e, number: num, arc_role: role };
   });
