@@ -44,6 +44,7 @@ async function main() {
   await boss.schedule("takedown.escalate", "*/15 * * * *", {}, { tz: "UTC" });
   // Included minutes expire at period end (Prompt 17): hourly sweep.
   await boss.schedule("credits.expire", "5 * * * *", {}, { tz: "UTC" });
+  await boss.schedule("public.purge", "20 * * * *", {}, { tz: "UTC" });
 
   const shutdown = async (signal: string) => {
     logger.info({ signal }, "worker shutting down");

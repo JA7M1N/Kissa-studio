@@ -1,0 +1,20 @@
+{
+  "blocks": [
+    { "id": "s1", "type": "hook_marker" },
+    { "id": "s2", "type": "scene", "text": "EXT. RAJGARH PALACE GATE - DAY" },
+    { "id": "s3", "type": "action", "text": "Arjun parcel lekar gate par khada hai. Vikram ki gaadi rukti hai. Bina dekhe, Vikram uske gaal par thappad maarta hai." },
+    { "id": "s4", "type": "dialogue", "character": "Vikram Singh Rathore", "text": "Delivery boys peeche ke darwaaze se aate hain. Samjhe?", "est_ms": 2600 },
+    { "id": "s5", "type": "action", "text": "Parcel gir jaata hai. Andar se ek purani angoothi lud-hakti hai, us par Rajgarh ka nishaan." },
+    { "id": "s6", "type": "scene", "text": "INT. PALACE KITCHEN - CONTINUOUS" },
+    { "id": "s7", "type": "dialogue", "character": "Meera", "parenthetical": "[whispers]", "text": "Yeh angoothi... yeh toh bade Raja Sahab ki thi. Tumhare paas kaise aayi?", "est_ms": 3200 },
+    { "id": "s8", "type": "dialogue", "character": "Arjun Yadav", "text": "Maa ne kaha tha, jis din yeh mahal dikhe, ise pehen lena.", "est_ms": 2900 },
+    { "id": "s9", "type": "action", "text": "Meera chupke se Arjun ke gilaas se sample nikaal leti hai." },
+    { "id": "s10", "type": "onscreen_text", "text": "DNA LAB, JAIPUR - 48 GHANTE BAAD" },
+    { "id": "s11", "type": "action", "text": "Report Vikram ke haath mein. Woh padhta hai, chehra safed. Aakhri page phaad deta hai." },
+    { "id": "s12", "type": "cliffhanger_marker" },
+    { "id": "s13", "type": "dialogue", "character": "Vikram Singh Rathore", "parenthetical": "[into phone]", "text": "Woh zinda hai. Aaj raat ke baad nahi rehna chahiye.", "est_ms": 2700 }
+  ],
+  "language": "hinglish",
+  "script": "Latn",
+  "est_total_ms": 74000
+}

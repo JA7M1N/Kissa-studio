@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gt, isNull, ne } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { invites, members, series, subscriptions, workspaces } from "@/db/schema";
 import {
   getEntitlements,
@@ -72,6 +72,7 @@ export async function assertSeriesSlot(workspaceId: string, database: DB = defau
         eq(series.workspace_id, workspaceId),
         isNull(series.deleted_at),
         ne(series.status, "delivered"),
+        sql`${series.id}::text <> coalesce((select settings->'onboarding'->>'sample_series_id' from workspaces where id = ${workspaceId}), '')`,
       ),
     );
   if (n >= e.maxActiveSeries)

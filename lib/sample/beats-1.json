@@ -1,0 +1,239 @@
+{
+ "beats": [
+  {
+   "number": 1,
+   "title": "Ep 1: Angoothi ka raaz",
+   "hook": {
+    "type": "line",
+    "text": "Gate par thappad, episode 1."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "threat",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Vikram Singh Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 4,
+   "arc_role": "setup",
+   "twist_ids": []
+  },
+  {
+   "number": 2,
+   "title": "Ep 2: Angoothi ka raaz",
+   "hook": {
+    "type": "action",
+    "text": "Gate par thappad, episode 2."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "decision",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Meera Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 5,
+   "arc_role": "setup",
+   "twist_ids": [
+    "T1"
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Ep 3: Angoothi ka raaz",
+   "hook": {
+    "type": "mystery",
+    "text": "Gate par thappad, episode 3."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "arrival",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Vikram Singh Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 5,
+   "arc_role": "setup",
+   "twist_ids": []
+  },
+  {
+   "number": 4,
+   "title": "Ep 4: Angoothi ka raaz",
+   "hook": {
+    "type": "shock",
+    "text": "Gate par thappad, episode 4."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "twist",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Meera Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 6,
+   "arc_role": "dropoff_guard",
+   "twist_ids": [
+    "T3"
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Ep 5: Angoothi ka raaz",
+   "hook": {
+    "type": "visual",
+    "text": "Gate par thappad, episode 5."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "emotional",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Vikram Singh Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 6,
+   "arc_role": "dropoff_guard",
+   "twist_ids": [
+    "T1"
+   ]
+  },
+  {
+   "number": 6,
+   "title": "Ep 6: Angoothi ka raaz",
+   "hook": {
+    "type": "line",
+    "text": "Gate par thappad, episode 6."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "cut_mid_action",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Meera Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 7,
+   "arc_role": "dropoff_guard",
+   "twist_ids": [
+    "T3"
+   ]
+  },
+  {
+   "number": 7,
+   "title": "Ep 7: Angoothi ka raaz",
+   "hook": {
+    "type": "action",
+    "text": "Gate par thappad, episode 7."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "reveal",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Vikram Singh Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 7,
+   "arc_role": "dropoff_guard",
+   "twist_ids": [
+    "T3"
+   ]
+  },
+  {
+   "number": 8,
+   "title": "Ep 8: Angoothi ka raaz",
+   "hook": {
+    "type": "mystery",
+    "text": "Gate par thappad, episode 8."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "threat",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Meera Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 8,
+   "arc_role": "escalation",
+   "twist_ids": [
+    "T2"
+   ]
+  },
+  {
+   "number": 9,
+   "title": "Ep 9: Angoothi ka raaz",
+   "hook": {
+    "type": "shock",
+    "text": "Gate par thappad, episode 9."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "decision",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Vikram Singh Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 8,
+   "arc_role": "escalation",
+   "twist_ids": []
+  },
+  {
+   "number": 10,
+   "title": "DNA report",
+   "hook": {
+    "type": "visual",
+    "text": "Gate par thappad, episode 10."
+   },
+   "escalation": "Arjun ko pata chalta hai ki Vikram ne report badal di. Meera chupke se sample leti hai.",
+   "cliffhanger": {
+    "type": "arrival",
+    "text": "Report ka aakhri page phat jaata hai.",
+    "open_question": "Match kiske saath hua?"
+   },
+   "characters": [
+    "Arjun Yadav",
+    "Meera Rathore"
+   ],
+   "location": "Rajgarh Palace",
+   "tension": 10,
+   "arc_role": "paywall_halfreveal",
+   "twist_ids": [
+    "T2"
+   ]
+  }
+ ],
+ "batch_summary": "Arjun discovers the ring; DNA report half-reveal at ep 10."
+}

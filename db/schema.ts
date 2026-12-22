@@ -17,6 +17,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  real,
   text,
   timestamp,
   uniqueIndex,
@@ -129,6 +130,10 @@ export type WorkspaceSettings = {
   reading_speeds?: Record<string, number>;
   /** Translation length flag threshold (target/source graphemes), default 1.25. */
   loc_length_ratio?: number;
+  /** First-run checklist: when each step was first seen done (ISO), sample series, dismissal. */
+  onboarding?: { steps?: Record<string, string>; sample_series_id?: string; dismissed?: boolean };
+  /** Internal workspace that owns public tools (Hook Checker) LLM usage. */
+  system?: boolean;
 };
 
 export const workspaces = pgTable("workspaces", {
@@ -808,6 +813,47 @@ export const webhookEvents = pgTable("webhook_events", {
   received_at: ts("received_at").notNull().defaultNow(),
   processed_at: ts("processed_at"),
   error: text("error"),
+});
+
+/** Public (no-login) tool usage. Script text and fixes are purged after 24 h; scores stay. */
+export const publicUsage = pgTable(
+  "public_usage",
+  {
+    id: id(),
+    created_at: createdAt(),
+    tool: text("tool").notNull(),
+    ip_hash: text("ip_hash").notNull(),
+    device_id: text("device_id").notNull(),
+    language: text("language"),
+    episode_number: integer("episode_number"),
+    paywall_episode: integer("paywall_episode"),
+    hook_score: real("hook_score"),
+    cliffhanger_score: real("cliffhanger_score"),
+    script_text: text("script_text"),
+    result: jsonb("result"),
+    purged_at: ts("purged_at"),
+  },
+  (t) => [
+    index("public_usage_ip_idx").on(t.tool, t.ip_hash, t.created_at),
+    index("public_usage_device_idx").on(t.tool, t.device_id, t.created_at),
+  ],
+);
+
+/** Demo requests from the landing page. */
+export const leads = pgTable("leads", {
+  id: id(),
+  created_at: createdAt(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  studio: text("studio").notNull(),
+  role: text("role").notNull(),
+  platforms: text("platforms").array().notNull().default(sql`'{}'::text[]`),
+  monthly_series: text("monthly_series").notNull(),
+  languages: text("languages").array().notNull().default(sql`'{}'::text[]`),
+  locale: text("locale").notNull().default("en"),
+  ip_hash: text("ip_hash"),
+  notified_at: ts("notified_at"),
 });
 
 export const subscriptions = pgTable(

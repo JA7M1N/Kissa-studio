@@ -37,6 +37,12 @@ export const envSchema = z.object({
   BUSINESS_GSTIN: optional,
   BUSINESS_ADDRESS: optional,
   BUSINESS_STATE: optional,
+  // Public tools and marketing (Prompt 18)
+  TURNSTILE_SECRET_KEY: optional,
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional,
+  PUBLIC_HASH_SALT: optional,
+  FOUNDER_EMAIL: optional,
+  CAL_LINK: optional,
   INVOICE_PREFIX: optional,
   TAKEDOWN_ALERT_WEBHOOK: optional,
   SLACK_WEBHOOK_URL: optional,

@@ -40,9 +40,11 @@ export async function createSeries(
   workspace: { id: string; settings: { flags?: Record<string, boolean> } },
   raw: unknown,
   database: DB = defaultDb(),
+  opts: { sample?: boolean } = {},
 ): Promise<Series> {
   const input = createSeriesInput.parse(raw);
-  await assertSeriesSlot(workspace.id, database);
+  // The onboarding sample series doesn't use a plan slot.
+  if (!opts.sample) await assertSeriesSlot(workspace.id, database);
   await assertLanguage(workspace.id, input.language, database);
   if ((REGIONAL_LANGUAGES as readonly string[]).includes(input.language) && !hasFlag(workspace.settings, "regional_v1")) {
     throw new AppError("FORBIDDEN", "Regional languages are not enabled for this workspace yet");

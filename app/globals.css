@@ -116,3 +116,6 @@
 .script-editor [data-doctor="critical"] { box-shadow: inset 3px 0 0 #dc2626; }
 .script-editor [data-doctor="warn"] { box-shadow: inset 3px 0 0 #f59e0b; }
 .script-editor [data-doctor="info"] { box-shadow: inset 3px 0 0 #3b82f6; }
+
+/* Hindi UI chrome: Latin from Geist, Devanagari from Noto. */
+.ui-hi { font-family: var(--font-geist-sans), var(--font-noto-deva), sans-serif; }
