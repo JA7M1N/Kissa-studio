@@ -24,6 +24,10 @@ export const envSchema = z.object({
   SARVAM_API_KEY: required,
   ELEVENLABS_API_KEY: optional,
   NAVANA_API_KEY: optional,
+  NAVANA_TTS_URL: optional,
+  NAVANA_VOICES: optional,
+  /** Comma-separated emails allowed into /admin (platform staff). */
+  PLATFORM_ADMIN_EMAILS: optional,
   SYNC_API_KEY: optional,
   RESEND_API_KEY: optional,
   RAZORPAY_KEY_ID: required,

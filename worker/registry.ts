@@ -5,6 +5,7 @@ import { bibleGenerate } from "./jobs/bible";
 import { healthPing } from "./jobs/health";
 import { exportRun } from "./jobs/exports";
 import { locSrt, locTranslate } from "./jobs/loc";
+import { voiceProfiles, voiceSample } from "./jobs/voices";
 import { evalEpisode, evalSeries } from "./jobs/eval";
 import { scriptBatch, scriptDraft } from "./jobs/scripts";
 import { styleIngest, styleRevoke } from "./jobs/style";
@@ -31,4 +32,6 @@ export const handlers: Record<JobName, JobHandler<never>> = {
   "export.run": exportRun,
   "loc.translate": locTranslate,
   "loc.srt": locSrt,
+  "voice.profiles": voiceProfiles,
+  "voice.sample": voiceSample,
 };

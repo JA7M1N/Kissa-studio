@@ -71,6 +71,13 @@
       "when": 1797967524919,
       "tag": "0009_localization_names",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797968458660,
+      "tag": "0010_voices_consent",
+      "breakpoints": true
     }
   ]
 }

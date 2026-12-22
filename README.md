@@ -179,3 +179,15 @@ pnpm lint && pnpm typecheck && pnpm test
 - Flags (`lib/loc/flags.ts`): longer than 125% of the source (dubbing won't fit; `settings.loc_length_ratio`), glossary term missing, wrong script, empty.
 - Review desk at `/w/:slug/series/:id/localize/:lang`: source | target, flagged first, J/K to move, A approve, E edit, notes per line, progress bar, one-click "approve all unflagged" per episode.
 - Subtitles (`lib/loc/srt.ts`): max 2 lines, 42 graphemes per line for Roman and 36 for Indic scripts (`settings.subtitle_line_limits`), 1–6 s per cue, reading speed 17 graphemes/s (20 for English, `settings.reading_speeds`), breaks at word boundaries and never inside a grapheme. Timing is estimated from `est_ms` until dub timings exist (prompt 14). Options: Roman script, speaker names, UTF-8 BOM, CRLF. The export (`loc.srt`) is a ZIP with an `.srt` and a libass `.ass` sidecar per episode; "Preview and check" shows validator errors.
+
+### Voices, casting and consent (prompt 13)
+
+- TTS adapters in `lib/server/tts` (each logs to `tts_calls` with cost from `config/tts-pricing.json`, verified 2026-12-23):
+  - Sarvam Bulbul (`bulbul:v3` ₹3 per 1K chars, `bulbul:v4-flash` ₹2, instant clone ₹2): 37 v3 speakers, all 11 languages, 48 kHz WAV. Cloned voices (`svc-…`) synthesise through `/voices/clone`.
+  - ElevenLabs (optional key): `/v2/voices`, `wav_48000` (needs a Pro plan), $0.08 / $0.04 per 1K chars.
+  - Navana Bodhi (optional): no public TTS API docs were found, so the adapter only runs with `NAVANA_TTS_URL` and an assumed contract; confirm with Navana first.
+- Library: `pnpm voices:sync [hi,ta,…]` (or "Sync vendors" at `/admin/voices`) adds vendor voices as global rows and keeps existing tags. `/admin/voices` (emails in `PLATFORM_ADMIN_EMAILS`) tags the 8 axes and generates a 10-second sample per voice (`voice.sample` job, standard line per language in `lib/loc/sample-lines.ts`).
+- Casting (`lib/loc/casting.ts`): each character gets a voice profile once (`loc.voice_profile`, cheap model, `voice.profiles` job); voices are ranked by weighted attribute match, a gender mismatch rules a voice out, and the first four characters (bible order) never share a voice. UI at `/w/:slug/series/:id/localize/:lang/cast`: three suggestions per character, play the sample or the character's first real line, choose, lock.
+- Consent register at `/w/:slug/settings/consent` (owner/admin): type, subject, scope (languages, series, uses, territory, expiry) and the signed document. Templates in English and Hindi: `templates/consent/*.md`, rendered to `public/templates/consent-*.pdf` with `pnpm consent:templates`.
+- Revoking a consent deactivates its cloned voices, unlocks castings on them, flags media whose `metadata.voice_ids` include them (`flagged_consent_revoked`), audits and notifies owners and admins. Style-corpus consents still go through the style purge job.
+- Cloning (flag `voice_cloning`, off by default) needs a voice consent with use `clone_voice` that covers the language and series. A database trigger enforces the same rule on every insert or re-activation of a cloned voice.

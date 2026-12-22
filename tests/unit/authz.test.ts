@@ -6,6 +6,7 @@ const matrix: Record<Capability, Role[]> = {
   manage_members: ["owner", "admin"],
   edit_bible: ["owner", "admin", "head_writer"],
   manage_style_memory: ["owner", "admin", "head_writer"],
+  manage_consent: ["owner", "admin"],
   write_scripts: ["owner", "admin", "head_writer", "writer"],
   approve_episode: ["owner", "admin", "head_writer"],
   localize: ["owner", "admin", "head_writer", "localization"],
