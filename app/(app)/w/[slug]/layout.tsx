@@ -4,6 +4,7 @@ import { listWorkspacesForUser } from "@/lib/server/workspaces";
 import { can } from "@/lib/authz";
 import { WorkspaceSwitcher } from "@/components/app/workspace-switcher";
 import { Button } from "@/components/ui/button";
+import { NotificationsBell } from "@/components/app/notifications-bell";
 
 export const dynamic = "force-dynamic";
 
@@ -37,13 +38,14 @@ export default async function WorkspaceLayout({
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm text-muted-foreground">
+          <NotificationsBell slug={slug} />
           <span>{user.email ?? user.phone}</span>
           <form action="/logout" method="post">
             <Button size="sm" variant="outline" type="submit">Sign out</Button>
           </form>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl p-6">{children}</main>
+      <main className="mx-auto max-w-6xl p-6">{children}</main>
     </div>
   );
 }

@@ -60,7 +60,7 @@ export function canGenerateFor(member: { role: Role; user_id: string }, episode:
   return can(member, "write_scripts") && episode.assignee_id === member.user_id;
 }
 
-function scriptVars(s: SeriesWithFormat, glossary: string) {
+export function scriptVars(s: SeriesWithFormat, glossary: string) {
   const reg = s.register as Register;
   const script = scriptForSeries(s.language, s.script_system);
   return {
@@ -81,7 +81,7 @@ function scriptVars(s: SeriesWithFormat, glossary: string) {
   };
 }
 
-async function call<T>(
+export async function call<T>(
   gw: GW,
   feature: FeatureKey,
   vars: Record<string, unknown>,

@@ -21,6 +21,7 @@ export default async function EpisodesPage({ params }: { params: Promise<{ slug:
       userId={member.user_id}
       canGenerateAll={can(member, "edit_bible")}
       canWrite={can(member, "write_scripts")}
+      canApprove={can(member, "approve_episode")}
       format={{ min: t.series.format.episode_seconds_min, max: t.series.format.episode_seconds_max }}
       initial={JSON.parse(JSON.stringify(t.rows))}
     />

@@ -7,6 +7,7 @@ import { AlertTriangle, Wand2 } from "lucide-react";
 import { apiFetch, jobErrorMessage, pollJob } from "@/lib/client-api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ReviewLinkDialog } from "./review-link-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Row = {
@@ -37,6 +38,7 @@ export function EpisodesTable(props: {
   userId: string;
   canGenerateAll: boolean;
   canWrite: boolean;
+  canApprove: boolean;
   format: { min: number; max: number };
   initial: Row[];
 }) {
@@ -82,6 +84,7 @@ export function EpisodesTable(props: {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {props.canApprove && <ReviewLinkDialog slug={props.slug} seriesId={props.seriesId} approved={rows.filter((r) => r.status === "approved")} />}
           {job && <span className="text-muted-foreground text-sm tabular-nums">Generating… {Math.round(job.progress)}%</span>}
           <Button disabled={!!job || sel.length === 0} onClick={() => generate(sel.map((r) => r.id))}>
             <Wand2 className="mr-1 size-4" /> Generate {sel.length > 1 ? `${sel.length} drafts` : "draft"}
@@ -122,7 +125,11 @@ export function EpisodesTable(props: {
                   />
                 </TableCell>
                 <TableCell className="tabular-nums">{r.number}</TableCell>
-                <TableCell className="script-text">{r.title ?? <span className="text-muted-foreground">Untitled</span>}</TableCell>
+                <TableCell className="script-text">
+                  <Link className="hover:underline" href={`/w/${props.slug}/series/${props.seriesId}/episodes/${r.id}`}>
+                    {r.title ?? <span className="text-muted-foreground">Untitled</span>}
+                  </Link>
+                </TableCell>
                 <TableCell>
                   <span className={`rounded px-2 py-0.5 text-xs ${STATUS[r.status] ?? ""}`}>{r.status.replace("_", " ")}</span>
                 </TableCell>

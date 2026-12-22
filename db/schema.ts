@@ -299,6 +299,9 @@ export const episodes = pgTable(
     assignee_id: uuid("assignee_id"),
     /** ≤120-word recap used as the rolling "story so far" for later episodes. */
     summary: text("summary"),
+    /** Soft edit lock: one editor at a time, refreshed by heartbeat, can be taken over. */
+    edit_lock_user: uuid("edit_lock_user"),
+    edit_lock_at: ts("edit_lock_at"),
     current_version_id: uuid("current_version_id").references(
       (): AnyPgColumn => scriptVersions.id,
       { onDelete: "set null" },
@@ -741,6 +744,42 @@ export const auditLog = pgTable(
     payload: jsonb("payload").notNull().default({}),
   },
   (t) => [index("audit_log_workspace_created_idx").on(t.workspace_id, t.created_at)],
+);
+
+/** In-app notifications (mentions, review requests, approvals). */
+export const notifications = pgTable(
+  "notifications",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    user_id: uuid("user_id").notNull(),
+    kind: text("kind").notNull(),
+    payload: jsonb("payload").notNull().default({}),
+    read_at: ts("read_at"),
+  },
+  (t) => [index("notifications_user_idx").on(t.user_id, t.read_at, t.created_at)],
+);
+
+/** Public, expiring, read-only client review links (token stored hashed). */
+export const reviewLinks = pgTable(
+  "review_links",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    series_id: uuid("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+    token_hash: text("token_hash").notNull(),
+    episode_ids: uuid("episode_ids").array().notNull(),
+    expires_at: ts("expires_at").notNull(),
+    revoked_at: ts("revoked_at"),
+    created_by: uuid("created_by"),
+  },
+  (t) => [uniqueIndex("review_links_token_uq").on(t.token_hash), index("review_links_series_idx").on(t.series_id)],
 );
 
 /** Progress (0–100) reported by worker jobs, read by GET /api/jobs/:id. */
