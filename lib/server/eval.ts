@@ -75,7 +75,10 @@ async function structured<T>(
   return { data, model: `${raw.provider}:${raw.model}`, provider: raw.provider };
 }
 
-/** Which provider drafted the episode: the last AI version's 'script.draft' call. */
+/**
+ * Which provider drafted the episode: the last AI version's 'script.draft' call. One second of
+ * slack: version timestamps can be set with millisecond precision while llm_calls has microseconds.
+ */
 export async function draftedBy(database: DB, workspaceId: string, episodeId: string): Promise<ProviderId | null> {
   const [ai] = await database
     .select({ created_at: scriptVersions.created_at })
@@ -87,7 +90,7 @@ export async function draftedBy(database: DB, workspaceId: string, episodeId: st
   const [c] = await database
     .select({ provider: llmCalls.provider })
     .from(llmCalls)
-    .where(and(eq(llmCalls.workspace_id, workspaceId), eq(llmCalls.feature, "script.draft"), eq(llmCalls.status, "ok"), lte(llmCalls.created_at, ai.created_at)))
+    .where(and(eq(llmCalls.workspace_id, workspaceId), eq(llmCalls.feature, "script.draft"), eq(llmCalls.status, "ok"), lte(llmCalls.created_at, new Date(ai.created_at.getTime() + 1000))))
     .orderBy(desc(llmCalls.created_at))
     .limit(1);
   return (c?.provider as ProviderId | undefined) ?? null;
