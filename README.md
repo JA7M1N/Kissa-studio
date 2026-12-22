@@ -191,3 +191,17 @@ pnpm lint && pnpm typecheck && pnpm test
 - Consent register at `/w/:slug/settings/consent` (owner/admin): type, subject, scope (languages, series, uses, territory, expiry) and the signed document. Templates in English and Hindi: `templates/consent/*.md`, rendered to `public/templates/consent-*.pdf` with `pnpm consent:templates`.
 - Revoking a consent deactivates its cloned voices, unlocks castings on them, flags media whose `metadata.voice_ids` include them (`flagged_consent_revoked`), audits and notifies owners and admins. Style-corpus consents still go through the style purge job.
 - Cloning (flag `voice_cloning`, off by default) needs a voice consent with use `clone_voice` that covers the language and series. A database trigger enforces the same rule on every insert or re-activation of a cloned voice.
+
+### Dubbing (prompt 14)
+
+- Inputs per episode (QA page → Source media, presigned PUT to R2, probed by the `media.probe` job): the edited video, an M&E track or the original full mix, and an SRT of the original dialogue for timing. With no video the dub is **script-first**: lines are laid out one after another (250 ms gaps). Speech-to-text alignment (flag `stt_alignment`) is not built yet; video mode needs the SRT.
+- `dub.episode` (`worker/dub/run.ts`) needs every dialogue line approved and every speaking character cast with an active voice. Then:
+  - **TTS**: each line is synthesised with its cast voice, with action tags stripped. Audio is cached in storage by hash(provider, voice, language, text, take), so re-runs never call the vendor or charge twice.
+  - **Timing fit (video mode)**: the slot is the cue length plus 200 ms, never running into the next cue. Lines that are up to 1.15x too long get pitch-preserving `atempo`. Longer lines are rephrased shorter by `loc.rephrase_fit` (up to two tries), then sped up to the 1.15x cap and flagged `overflow`. Rephrased text is written back to the translation.
+  - **Mix**: the dialogue stem (`adelay` + `amix`) is mixed over the M&E with sidechain ducking and `loudnorm` to -16 LUFS. With only the original mix, that mix is ducked heavily and a bleed warning is logged. The result is muxed into the video (copy video, AAC 192k).
+  - **SRT** is re-timed from the actual line placements.
+  - **Outputs**: assets `dialogue_stem`, `mix`, `video` and `srt` (metadata `ai_generated`, `voice_ids`, `dub_job_id`), plus a `dub_jobs` row with vendor cost and per-line logs (ratio, tempo, rephrases, cache, flags).
+  - **Bookkeeping**: `settings.speech_rates[lang]` gets a rolling update, and the credit `reserve`/`commit` stubs run (`lib/server/credits.ts`, wired in prompt 17). `finalizeMedia()` is the hook for the compliance label in prompt 16.
+- "Dub all approved episodes" enqueues one job per fully approved episode in a pg-boss group per workspace (`groupConcurrency: 2`).
+- QA page `/w/:slug/series/:id/localize/:lang/qa/:episodeId`: player with a WebVTT subtitle track, per-line flags, "another take" or edit-and-regenerate, and "Approve episode".
+- ffmpeg calls live in `worker/lib/ffmpeg.ts` (timeouts, stderr capture). CI installs ffmpeg for the end-to-end dub test.

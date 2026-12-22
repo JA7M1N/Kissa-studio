@@ -92,3 +92,8 @@ export async function cloneLogged(deps: TtsDeps, provider: TtsProviderId, input:
   });
   return out;
 }
+
+/** Price of `chars` characters on this provider/model, in paise. */
+export function ttsCost(deps: TtsDeps, provider: TtsProviderId, model: string, chars: number): number {
+  return ttsCostPaise(pricing(deps), provider, model, chars);
+}
