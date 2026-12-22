@@ -123,6 +123,12 @@ export type WorkspaceSettings = {
   monthly_llm_budget_paise?: number;
   studio_type?: "production_house" | "regional_studio" | "agency" | "freelance_writer";
   speech_rates?: Record<string, number>;
+  /** Subtitle line limits in graphemes per script, e.g. {"Deva": 36}. */
+  subtitle_line_limits?: Record<string, number>;
+  /** Subtitle reading-speed caps in graphemes/second per language. */
+  reading_speeds?: Record<string, number>;
+  /** Translation length flag threshold (target/source graphemes), default 1.25. */
+  loc_length_ratio?: number;
 };
 
 export const workspaces = pgTable("workspaces", {
@@ -455,6 +461,8 @@ export const localizations = pgTable(
     target_language: text("target_language").notNull(),
     status: localizationStatusEnum("status").notNull().default("translating"),
     reviewer_id: uuid("reviewer_id"),
+    /** Names and do-not-translate terms rendered in the target script, kept consistent across episodes. */
+    name_map: jsonb("name_map").$type<Record<string, string>>().notNull().default({}),
   },
   (t) => [
     index("localizations_series_idx").on(t.series_id),

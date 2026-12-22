@@ -4,6 +4,7 @@ import { beatsGenerate, beatsScore } from "./jobs/beats";
 import { bibleGenerate } from "./jobs/bible";
 import { healthPing } from "./jobs/health";
 import { exportRun } from "./jobs/exports";
+import { locSrt, locTranslate } from "./jobs/loc";
 import { evalEpisode, evalSeries } from "./jobs/eval";
 import { scriptBatch, scriptDraft } from "./jobs/scripts";
 import { styleIngest, styleRevoke } from "./jobs/style";
@@ -28,4 +29,6 @@ export const handlers: Record<JobName, JobHandler<never>> = {
   "eval.episode": evalEpisode,
   "eval.series": evalSeries,
   "export.run": exportRun,
+  "loc.translate": locTranslate,
+  "loc.srt": locSrt,
 };

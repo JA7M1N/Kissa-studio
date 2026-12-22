@@ -170,3 +170,12 @@ pnpm lint && pnpm typecheck && pnpm test
 - Excel (`worker/exports/xlsx.ts`): Episodes, By Location (for 2-day shoot planning), By Actor, Shot List, Props & Wardrobe; frozen headers, filters, Nirmala UI font.
 - Shot lists (`export.shotlist`, cheap model) are generated on request and cached on the script version.
 - Local PDF tests need Chromium: in this repo's dev container use `CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm test`; CI installs it with `playwright install --with-deps chromium`. The worker image installs it too.
+
+### Localization and subtitles (prompt 12)
+
+- Episodes page → Localization: pick a target language; every dialogue and on-screen line of approved episodes becomes a `translated_lines` row and each episode gets a `loc.translate` job.
+- Translation (`lib/server/localization.ts`): glossary terms and character names are swapped for `⟦Gn⟧` placeholders before translation (`lib/loc/glossary.ts`) and restored afterwards. Names and do-not-translate terms are transliterated once (Sarvam transliterate goes Indic → Roman → target, since it doesn't do Indic → Indic) and kept in `localizations.name_map`, so every episode uses the same spelling.
+- Machine translation is Sarvam Translate (`mayura:v1`, modern-colloquial mode, speaker gender from the character). Each call is logged in `llm_calls` at ₹2 per 1,000 characters (Sarvam's price on 2026-12-23) and counts toward the monthly budget. If Sarvam fails, or the workspace routes `loc.translate` to an LLM, the rest of the episode is translated scene by scene through `prompts/loc.translate/v1.md`.
+- Flags (`lib/loc/flags.ts`): longer than 125% of the source (dubbing won't fit; `settings.loc_length_ratio`), glossary term missing, wrong script, empty.
+- Review desk at `/w/:slug/series/:id/localize/:lang`: source | target, flagged first, J/K to move, A approve, E edit, notes per line, progress bar, one-click "approve all unflagged" per episode.
+- Subtitles (`lib/loc/srt.ts`): max 2 lines, 42 graphemes per line for Roman and 36 for Indic scripts (`settings.subtitle_line_limits`), 1–6 s per cue, reading speed 17 graphemes/s (20 for English, `settings.reading_speeds`), breaks at word boundaries and never inside a grapheme. Timing is estimated from `est_ms` until dub timings exist (prompt 14). Options: Roman script, speaker names, UTF-8 BOM, CRLF. The export (`loc.srt`) is a ZIP with an `.srt` and a libass `.ass` sidecar per episode; "Preview and check" shows validator errors.

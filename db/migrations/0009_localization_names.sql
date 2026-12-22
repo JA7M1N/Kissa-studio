@@ -1,0 +1,1 @@
+ALTER TABLE "localizations" ADD COLUMN "name_map" jsonb DEFAULT '{}'::jsonb NOT NULL;

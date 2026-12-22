@@ -64,3 +64,26 @@ export function charsPerSecond(language: string, speechRates?: Record<string, nu
 
 /** Languages whose drafts get the colloquial register pass (Sarvam route). */
 export const REGISTER_PASS_LANGUAGES = ["ta", "te", "kn", "ml", "bn", "mr"];
+
+/** Sarvam language codes (translate / transliterate / TTS). Hinglish uses Hindi. */
+export function sarvamCode(language: string): string {
+  const map: Record<string, string> = { hi: "hi-IN", hinglish: "hi-IN", "en-IN": "en-IN", en: "en-IN", ta: "ta-IN", te: "te-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN", ml: "ml-IN", gu: "gu-IN", pa: "pa-IN", od: "od-IN" };
+  return map[language] ?? "hi-IN";
+}
+
+/** Languages a series can be localized into (Hinglish is a writing register, not a target). */
+export const LOCALIZATION_TARGETS = LANGUAGES.filter((l) => l.code !== "hinglish").map((l) => l.code);
+
+/** Subtitle line limit in graphemes: 42 for Latin, 36 by default for Indic scripts. */
+export function subtitleLineLimit(script: string, overrides?: Record<string, number> | null): number {
+  const v = overrides?.[script];
+  if (typeof v === "number" && v >= 10 && v <= 80) return v;
+  return script === "Latn" ? 42 : 36;
+}
+
+/** Reading-speed cap for subtitles in graphemes per second. */
+export function readingSpeedCap(language: string, overrides?: Record<string, number> | null): number {
+  const v = overrides?.[language];
+  if (typeof v === "number" && v >= 5 && v <= 40) return v;
+  return language === "en-IN" ? 20 : 17;
+}
