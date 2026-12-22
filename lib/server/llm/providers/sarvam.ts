@@ -13,8 +13,18 @@ type FetchFn = typeof fetch;
  * api-subscription-key). Models: sarvam-105b (128K ctx), sarvam-105b-conversations (32K).
  * Also exposes translate() for the localization desk (Phase C).
  */
+export interface SarvamTranslateInput {
+  text: string;
+  source: string;
+  target: string;
+  speakerGender?: "Male" | "Female";
+  mode?: "formal" | "modern-colloquial" | "classic-colloquial" | "code-mixed";
+  outputScript?: "roman" | "fully-native" | "spoken-form-in-native" | null;
+}
+
 export function sarvamProvider(apiKey: string, fetchFn: FetchFn = fetch): LLMProvider & {
-  translate(input: { text: string; source: string; target: string }): Promise<string>;
+  translate(input: SarvamTranslateInput): Promise<string>;
+  transliterate(input: { text: string; source: string; target: string }): Promise<string>;
 } {
   async function post<T>(path: string, body: unknown): Promise<T> {
     return withRetry(
@@ -63,13 +73,27 @@ export function sarvamProvider(apiKey: string, fetchFn: FetchFn = fetch): LLMPro
     id: "sarvam",
     generate,
     generateStructured: <T>(req: ProviderRequest, schema: z.ZodType<T>) => structuredVia(generate, req, schema),
-    async translate({ text, source, target }) {
+    /** POST /translate (mayura:v1: colloquial modes, speaker gender, output script; 1000 chars). */
+    async translate({ text, source, target, speakerGender, mode, outputScript }) {
       const res = await post<{ translated_text: string }>("/translate", {
         input: text,
         source_language_code: source,
         target_language_code: target,
+        model: "mayura:v1",
+        mode: mode ?? "modern-colloquial",
+        ...(speakerGender ? { speaker_gender: speakerGender } : {}),
+        ...(outputScript ? { output_script: outputScript } : {}),
       });
       return res.translated_text;
+    },
+    /** POST /transliterate (Indic <-> en-IN; Indic-to-Indic goes through Roman). */
+    async transliterate({ text, source, target }) {
+      const res = await post<{ transliterated_text: string }>("/transliterate", {
+        input: text,
+        source_language_code: source,
+        target_language_code: target,
+      });
+      return res.transliterated_text;
     },
   };
 }

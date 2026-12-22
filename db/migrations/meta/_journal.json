@@ -64,6 +64,13 @@
       "when": 1797965220019,
       "tag": "0008_editor_review",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797967524919,
+      "tag": "0009_localization_names",
+      "breakpoints": true
     }
   ]
 }
