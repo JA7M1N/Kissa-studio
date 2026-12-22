@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { createSeries } from "@/lib/server/series";
+import { grant } from "@/lib/server/credits";
 import { saveVersion } from "@/lib/server/scripts";
 import { createGateway } from "@/lib/server/llm/gateway";
 import { dbUsageStore } from "@/lib/server/llm/store";
@@ -94,6 +95,7 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("dubbing pipeline", () => {
     wsId = ws.id;
     await ctx.db.insert(s.members).values({ workspace_id: wsId, user_id: userId, role: "owner" });
     actor = { workspaceId: wsId, userId, role: "owner" };
+    await grant({ workspaceId: wsId, ms: 60 * 60_000, reason: "purchase", ref: "test-pack" }, ctx.db);
     seriesId = (await createSeries({ userId }, ws, { concept: "Haveli secrets and revenge", genre: "revenge", language: "hi" }, ctx.db)).id;
     const [meera, arjun] = await ctx.db
       .insert(s.characters)

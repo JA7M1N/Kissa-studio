@@ -103,7 +103,13 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
     .insert(dubJobs)
     .values({ workspace_id: job.workspaceId, episode_id: ep.id, localization_id: loc.id, status: "running", started_at: new Date() })
     .returning();
-  const reservation = await credits.reserve({ workspaceId: job.workspaceId, ms: 0, reason: "dub", ref: `${loc.id}:${ep.id}` });
+  // Hold credits for the expected length (video duration, else the script estimate); the
+  // finished length is charged at the end.
+  const expectedMs = sources.source_video?.duration_ms ?? (ep.content as { est_total_ms?: number }).est_total_ms ?? 60_000;
+  const reservation = await credits.reserve({ workspaceId: job.workspaceId, ms: expectedMs, reason: "dub", ref: `dub:${dubRow.id}` }, database).catch(async (err) => {
+    await database.update(dubJobs).set({ status: "failed", finished_at: new Date(), logs: { error: String(err instanceof Error ? err.message : err).slice(0, 500) } }).where(eq(dubJobs.id, dubRow.id));
+    throw err;
+  });
   const dir = await mkdtemp(path.join(tmpdir(), "kissa-dub-"));
   const logs: DubLineLog[] = [];
   const warnings: string[] = [];
@@ -276,7 +282,7 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
     await save("srt", "srt", Buffer.from(sub.srt, "utf8"), "application/x-subrip", `ep${n}_${lang}.srt`);
 
     // ---- h) credits, speech rate, status ------------------------------------------
-    await credits.commit(reservation.reservation, totalMs);
+    await credits.commit(reservation.reservation, totalMs, database);
     const spokenMs = logs.reduce((a, l) => a + l.tts_ms * l.tempo, 0);
     const measured = logs.reduce((a, l) => a + graphemeCount(l.text), 0) / (spokenMs / 1000);
     await database.transaction(async (tx) => {
@@ -294,7 +300,7 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
     await progress(100);
     return { dub_job_id: dubRow.id, output_asset_id: outputId, cost_paise: cost, mode, flagged: logs.filter((l) => l.flags.length).length };
   } catch (err) {
-    await credits.release(reservation.reservation);
+    await credits.release(reservation.reservation, database);
     await database
       .update(dubJobs)
       .set({ status: "failed", cost_paise: cost, finished_at: new Date(), logs: { mode, lines: logs, warnings, error: String(err).slice(0, 500) } })

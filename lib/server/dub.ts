@@ -1,4 +1,6 @@
 import "server-only";
+import { ensureAvailable } from "./credits";
+import { creditCost } from "@/lib/billing/plans";
 import { makeDeclaration, type UserDeclaration } from "@/lib/compliance";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { dubJobs, episodes, localizations, mediaAssets, series as seriesTable, translatedLines } from "@/db/schema";
@@ -116,6 +118,7 @@ export async function startDubbing(actor: Actor, locId: string, raw: unknown, de
   const input = dubStartInput.parse(raw ?? {});
   if (input.declaration !== true) throw new AppError("DECLARATION_REQUIRED", "Confirm that the dub is AI-generated and will be labelled");
   const declaration = makeDeclaration(actor.userId);
+  await ensureAvailable(actor.workspaceId, creditCost(6000, "dub_ai"), database);
   const loc = await locInWorkspace(database, actor.workspaceId, locId);
   let ids = input.episode_ids;
   if (!ids?.length) {

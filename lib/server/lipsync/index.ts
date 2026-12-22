@@ -1,4 +1,5 @@
 import "server-only";
+import { assertFeature } from "../billing/entitlements";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -158,6 +159,7 @@ export async function startLipsync(
     throw new AppError("FORBIDDEN", "You can't start lip-sync");
   const database = deps.database ?? defaultDb();
   await assertEnabled(database, actor.workspaceId);
+  await assertFeature(actor.workspaceId, "lipsync", database);
   if (!(deps.syncConfigured ?? Boolean(env().SYNC_API_KEY)))
     throw new AppError("CONFLICT", "Lip-sync isn't configured (SYNC_API_KEY)");
   const { loc, dub, video, mix, source } = await dubbedVideo(

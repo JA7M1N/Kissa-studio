@@ -1,4 +1,5 @@
 import "server-only";
+import { assertFeature } from "./billing/entitlements";
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
@@ -466,6 +467,7 @@ export const hashToken = (t: string) => createHash("sha256").update(t).digest("h
 export async function createReviewLink(actor: Actor, seriesId: string, raw: unknown, database: DB = defaultDb()) {
   const input = reviewLinkInput.parse(raw);
   if (!can({ role: actor.role }, "approve_episode")) throw new AppError("FORBIDDEN", "Only head writers can share review links");
+  await assertFeature(actor.workspaceId, "review_links", database);
   const s = await getSeries(actor.workspaceId, seriesId, database);
   const eps = await database.select({ id: episodes.id }).from(episodes).where(and(eq(episodes.series_id, s.id), inArray(episodes.id, input.episodes)));
   if (eps.length !== new Set(input.episodes).size) throw new AppError("NOT_FOUND", "Some episodes were not found");

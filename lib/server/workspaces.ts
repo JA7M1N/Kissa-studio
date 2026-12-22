@@ -1,8 +1,10 @@
 import "server-only";
+import { PLANS } from "@/lib/billing/plans";
+import { assertSeatAvailable } from "./billing/entitlements";
 import { randomBytes } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { invites, members, workspaces } from "@/db/schema";
+import { creditLedger, invites, members, workspaces } from "@/db/schema";
 import type { Invite, Workspace } from "@/db/types";
 import { can, canAssignRole, ROLES, type Role } from "@/lib/authz";
 import { workspaceSlugSchema } from "@/lib/slug";
@@ -61,11 +63,17 @@ export async function createWorkspace(
           settings: {
             default_language: input.primary_language,
             studio_type: input.studio_type,
-            monthly_llm_budget_paise: 200_000,
+            monthly_llm_budget_paise: PLANS.trial.llm_budget_paise,
             flags: {},
           },
+          plan: "trial",
+          trial_ends_at: new Date(Date.now() + PLANS.trial.days * 86_400_000),
         })
         .returning();
+      // Trial: included localization minutes, expiring with the trial.
+      const trialMs = PLANS.trial.minutes * 60_000;
+      await tx.update(workspaces).set({ credit_balance_ms: trialMs }).where(eq(workspaces.id, ws.id));
+      await tx.insert(creditLedger).values({ workspace_id: ws.id, delta_ms: trialMs, balance_after_ms: trialMs, reason: "plan_grant", ref: "trial", remaining_ms: trialMs, expires_at: ws.trial_ends_at, note: "Trial minutes" });
       const [m] = await tx
         .insert(members)
         .values({ workspace_id: ws.id, user_id: actor.userId, role: "owner" })
@@ -128,6 +136,7 @@ export async function createInvite(
   return database.transaction(async (tx) => {
     const me = await actorMember(tx as unknown as DB, workspaceId, actor.userId);
     if (!can(me, "manage_members")) throw new AppError("FORBIDDEN", "Only owners and admins can invite");
+    await assertSeatAvailable(workspaceId, tx as unknown as DB);
     if (!canAssignRole(me.role, input.role)) {
       throw new AppError("FORBIDDEN", "Only an owner can invite another owner");
     }

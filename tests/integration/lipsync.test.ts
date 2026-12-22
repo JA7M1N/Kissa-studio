@@ -321,7 +321,7 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("lip-sync pipeline", () => {
     const red = px(1.5);
     expect(red[0]).toBeGreaterThan(200);
     expect(red[1]).toBeLessThan(60);
-    expect(credits.commit).toHaveBeenCalledWith("r1", 3000);
+    expect(credits.commit).toHaveBeenCalledWith("r1", 3000, expect.anything());
     expect(out.cost_paise).toBe(Math.ceil(75 * 0.00333 * 88 * 100));
   });
 
@@ -351,7 +351,7 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("lip-sync pipeline", () => {
     await expect(
       submitSegments({ lipsyncJobId: r.id, userId: actor.userId }, broken),
     ).rejects.toThrow(/500/);
-    expect(credits.release).toHaveBeenCalledWith("r1");
+    expect(credits.release).toHaveBeenCalledWith("r1", expect.anything());
     const [row] = await ctx.db.select().from(s.lipsyncJobs).where(eq(s.lipsyncJobs.id, r.id));
     expect(row.status).toBe("failed");
   });

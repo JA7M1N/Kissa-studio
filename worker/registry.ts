@@ -8,7 +8,7 @@ import { locSrt, locTranslate } from "./jobs/loc";
 import { voiceProfiles, voiceSample } from "./jobs/voices";
 import { dubEpisode, mediaProbe } from "./jobs/dub";
 import { lipsyncPoll, lipsyncSegments, lipsyncSplice } from "./jobs/lipsync";
-import { locPackage, takedownEscalate } from "./jobs/compliance";
+import { billingInvoice, creditsExpire, locPackage, takedownEscalate } from "./jobs/compliance";
 import { evalEpisode, evalSeries } from "./jobs/eval";
 import { scriptBatch, scriptDraft } from "./jobs/scripts";
 import { styleIngest, styleRevoke } from "./jobs/style";
@@ -49,4 +49,6 @@ export const handlers: Record<JobName, JobHandler<never>> = {
   "lipsync.splice": lipsyncSplice,
   "loc.package": locPackage,
   "takedown.escalate": takedownEscalate,
+  "billing.invoice": billingInvoice,
+  "credits.expire": creditsExpire,
 };

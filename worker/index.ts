@@ -42,6 +42,8 @@ async function main() {
   }
   // Takedown SLA escalation (Prompt 16): every 15 minutes, UTC.
   await boss.schedule("takedown.escalate", "*/15 * * * *", {}, { tz: "UTC" });
+  // Included minutes expire at period end (Prompt 17): hourly sweep.
+  await boss.schedule("credits.expire", "5 * * * *", {}, { tz: "UTC" });
 
   const shutdown = async (signal: string) => {
     logger.info({ signal }, "worker shutting down");
