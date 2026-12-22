@@ -16,6 +16,8 @@ export type AppErrorCode =
   | "CONSENT_MISSING"
   | "DECLARATION_REQUIRED"
   | "GONE"
+  | "PLAN_LIMIT"
+  | "INSUFFICIENT_CREDITS"
   | "INTERNAL";
 
 const DEFAULT_STATUS: Record<AppErrorCode, number> = {
@@ -35,6 +37,8 @@ const DEFAULT_STATUS: Record<AppErrorCode, number> = {
   CONSENT_MISSING: 409,
   DECLARATION_REQUIRED: 422,
   GONE: 410,
+  PLAN_LIMIT: 402,
+  INSUFFICIENT_CREDITS: 402,
   INTERNAL: 500,
 };
 

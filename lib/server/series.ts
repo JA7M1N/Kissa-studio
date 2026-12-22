@@ -1,4 +1,5 @@
 import "server-only";
+import { assertLanguage, assertSeriesSlot } from "./billing/entitlements";
 import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { bibles, episodes, platformProfiles, series } from "@/db/schema";
 import type { PlatformProfile, Series } from "@/db/types";
@@ -41,6 +42,8 @@ export async function createSeries(
   database: DB = defaultDb(),
 ): Promise<Series> {
   const input = createSeriesInput.parse(raw);
+  await assertSeriesSlot(workspace.id, database);
+  await assertLanguage(workspace.id, input.language, database);
   if ((REGIONAL_LANGUAGES as readonly string[]).includes(input.language) && !hasFlag(workspace.settings, "regional_v1")) {
     throw new AppError("FORBIDDEN", "Regional languages are not enabled for this workspace yet");
   }

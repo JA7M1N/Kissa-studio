@@ -1,4 +1,5 @@
 import "server-only";
+import { assertFeature } from "./billing/entitlements";
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { consentRecords, mediaAssets, styleSamples } from "@/db/schema";
@@ -153,6 +154,7 @@ export async function prepareStyleUploads(
 ) {
   const database = deps.database ?? defaultDb();
   const input = styleUploadInput.parse(raw);
+  await assertFeature(workspaceId, "style_memory", database);
   const consent = await activeStyleConsent(workspaceId, input.consent_id, database);
   const out: { asset_id: string; filename: string; url: string; mime: string }[] = [];
   for (const f of input.files) {

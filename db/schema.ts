@@ -139,7 +139,12 @@ export const workspaces = pgTable("workspaces", {
   settings: jsonb("settings").$type<WorkspaceSettings>().notNull().default({}),
   credit_balance_ms: bigint("credit_balance_ms", { mode: "number" }).notNull().default(0),
   gstin: text("gstin"),
+  trial_ends_at: ts("trial_ends_at").default(sql`now() + interval '14 days'`),
+  /** Invoice details: {name, address, state (2-digit GST state code), email}. */
+  billing: jsonb("billing").$type<WorkspaceBilling>().notNull().default({}),
 });
+
+export type WorkspaceBilling = { name?: string; address?: string; state?: string; email?: string };
 
 export const members = pgTable(
   "members",
@@ -741,9 +746,69 @@ export const creditLedger = pgTable(
     ref_type: text("ref_type"),
     ref_id: uuid("ref_id"),
     balance_after_ms: bigint("balance_after_ms", { mode: "number" }).notNull(),
+    /** External reference (Razorpay ids, reservation ids); grants are unique per ref. */
+    ref: text("ref"),
+    tier: text("tier"),
+    /** Grants only: included minutes expire at period end (non-rolling). */
+    expires_at: ts("expires_at"),
+    /** Grants only: what is left of this lot (usage consumes soonest-expiring lots first). */
+    remaining_ms: bigint("remaining_ms", { mode: "number" }),
+    note: text("note"),
   },
-  (t) => [index("credit_ledger_workspace_created_idx").on(t.workspace_id, t.created_at)],
+  (t) => [
+    index("credit_ledger_workspace_created_idx").on(t.workspace_id, t.created_at),
+    uniqueIndex("credit_ledger_grant_ref_uq")
+      .on(t.workspace_id, t.reason, t.ref)
+      .where(sql`${t.reason} IN ('purchase', 'plan_grant') AND ${t.ref} IS NOT NULL`),
+    index("credit_ledger_lots_idx").on(t.workspace_id, t.expires_at).where(sql`${t.remaining_ms} > 0`),
+  ],
 );
+
+/** Holds on credits while a dub or lip-sync job runs. Balance = ledger - active holds. */
+export const creditReservations = pgTable(
+  "credit_reservations",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    ref: text("ref").notNull().unique(),
+    tier: text("tier").notNull(),
+    ms: bigint("ms", { mode: "number" }).notNull(),
+    status: text("status").notNull().default("active"),
+    committed_ms: bigint("committed_ms", { mode: "number" }),
+  },
+  (t) => [index("credit_reservations_workspace_status_idx").on(t.workspace_id, t.status)],
+);
+
+/** Razorpay Orders for credit packs. */
+export const creditOrders = pgTable(
+  "credit_orders",
+  {
+    ...base(),
+    workspace_id: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    razorpay_order_id: text("razorpay_order_id").notNull().unique(),
+    pack_code: text("pack_code").notNull(),
+    minutes: integer("minutes").notNull(),
+    amount_paise: integer("amount_paise").notNull(),
+    status: text("status").notNull().default("created"),
+    created_by: uuid("created_by"),
+  },
+  (t) => [index("credit_orders_workspace_idx").on(t.workspace_id)],
+);
+
+/** Every webhook delivery we accepted, by provider event id (idempotency). */
+export const webhookEvents = pgTable("webhook_events", {
+  id: text("id").primaryKey(),
+  provider: text("provider").notNull(),
+  event: text("event").notNull(),
+  payload: jsonb("payload").notNull().default({}),
+  received_at: ts("received_at").notNull().defaultNow(),
+  processed_at: ts("processed_at"),
+  error: text("error"),
+});
 
 export const subscriptions = pgTable(
   "subscriptions",
@@ -757,6 +822,11 @@ export const subscriptions = pgTable(
     seats: integer("seats").notNull().default(1),
     status: text("status").notNull(),
     current_period_end: ts("current_period_end"),
+    current_period_start: ts("current_period_start"),
+    razorpay_plan_id: text("razorpay_plan_id"),
+    interval: text("interval").notNull().default("monthly"),
+    cancel_at_period_end: boolean("cancel_at_period_end").notNull().default(false),
+    short_url: text("short_url"),
   },
   (t) => [index("subscriptions_workspace_idx").on(t.workspace_id)],
 );
@@ -773,6 +843,18 @@ export const invoices = pgTable(
     gst_paise: integer("gst_paise").notNull().default(0),
     description: text("description"),
     pdf_asset_id: uuid("pdf_asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
+    /** KS/2026-27/000001, sequential per financial year. */
+    number: text("number").unique(),
+    taxable_paise: integer("taxable_paise").notNull().default(0),
+    cgst_paise: integer("cgst_paise").notNull().default(0),
+    sgst_paise: integer("sgst_paise").notNull().default(0),
+    igst_paise: integer("igst_paise").notNull().default(0),
+    place_of_supply: text("place_of_supply"),
+    /** Snapshot of the buyer at invoice time: {name, gstin, address, state, email}. */
+    customer: jsonb("customer").notNull().default({}),
+    razorpay_order_id: text("razorpay_order_id"),
+    razorpay_subscription_id: text("razorpay_subscription_id"),
+    emailed_at: ts("emailed_at"),
   },
   (t) => [
     index("invoices_workspace_idx").on(t.workspace_id),

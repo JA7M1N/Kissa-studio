@@ -11,3 +11,14 @@ export async function locPackage(job: Job<PackageJob>, ctx: JobContext) {
 export async function takedownEscalate() {
   return escalateTakedowns();
 }
+
+export async function billingInvoice(job: Job<{ invoiceId: string }>) {
+  const { renderInvoice } = await import("../billing/invoice");
+  return renderInvoice(job.data.invoiceId);
+}
+
+/** Cron (hourly): included minutes expire at period end. */
+export async function creditsExpire() {
+  const { expireGrants } = await import("@/lib/server/credits");
+  return expireGrants();
+}

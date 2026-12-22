@@ -1,4 +1,5 @@
 import "server-only";
+import { assertFeature, assertLanguage } from "./billing/entitlements";
 import { createHash, randomUUID } from "node:crypto";
 import JSZip from "jszip";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -73,6 +74,8 @@ async function currentContent(database: DB, episodeId: string): Promise<ScriptCo
 export async function startLocalization(actor: Actor, seriesId: string, raw: unknown, database: DB = defaultDb()) {
   if (!can({ role: actor.role }, "localize")) throw new AppError("FORBIDDEN", "You can't start a localization");
   const { target_language } = startLocalizationInput.parse(raw);
+  await assertFeature(actor.workspaceId, "localization", database);
+  await assertLanguage(actor.workspaceId, target_language, database);
   const s = await getSeries(actor.workspaceId, seriesId, database);
   if (target_language === s.language || (s.language === "hinglish" && target_language === "hi")) throw new AppError("BAD_REQUEST", "Pick a language different from the series language");
   const approved = await database

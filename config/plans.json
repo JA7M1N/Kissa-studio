@@ -1,0 +1,19 @@
+{
+  "_note": "Prices are recommendations from the blueprint; edit freely. All amounts are in paise, EXCLUDING 18% GST. Razorpay plans are created at price x 1.18 (GST-inclusive) by scripts/razorpay-setup.ts.",
+  "gst_rate_bp": 1800,
+  "plans": {
+    "free_hookcheck": { "name": "Free (Hook Checker)", "price_paise": 0, "interval": null, "seats": 1, "min_seats": 1, "per_seat": false, "max_active_series": 0, "languages": [], "features": { "style_memory": false, "review_links": false, "localization": false, "lipsync": false }, "included_minutes": 0 },
+    "writer": { "name": "Writer", "price_paise": 49900, "yearly_price_paise": 499900, "interval": "monthly", "seats": 1, "min_seats": 1, "per_seat": false, "max_active_series": 3, "languages": ["hi", "hinglish", "en-IN"], "features": { "style_memory": false, "review_links": true, "localization": false, "lipsync": false }, "included_minutes": 0 },
+    "writer_pro": { "name": "Writer Pro", "price_paise": 99900, "interval": "monthly", "seats": 1, "min_seats": 1, "per_seat": false, "max_active_series": null, "languages": "all", "features": { "style_memory": true, "review_links": true, "localization": false, "lipsync": false }, "included_minutes": 0 },
+    "studio": { "name": "Studio", "price_paise": 350000, "interval": "monthly", "seats": null, "min_seats": 3, "per_seat": true, "max_active_series": null, "languages": "all", "features": { "style_memory": true, "review_links": true, "localization": true, "lipsync": true }, "included_minutes": 30 },
+    "studio_unlimited": { "name": "Studio Unlimited", "price_paise": 2500000, "interval": "monthly", "seats": null, "min_seats": 1, "per_seat": false, "max_active_series": null, "languages": "all", "features": { "style_memory": true, "review_links": true, "localization": true, "lipsync": true }, "included_minutes": 120 }
+  },
+  "trial": { "days": 14, "features_of": "studio", "seats": 5, "minutes": 10, "llm_budget_paise": 200000 },
+  "credit_tiers": { "subtitles_only": 5000, "dub_ai": 15000, "dub_human_qa": 40000, "lipsync": 100000 },
+  "credit_unit": "dub_ai",
+  "packs": [
+    { "code": "pack_500", "minutes": 500, "discount_bp": 1000 },
+    { "code": "pack_2000", "minutes": 2000, "discount_bp": 1500 },
+    { "code": "pack_10000", "minutes": 10000, "discount_bp": 2500 }
+  ]
+}

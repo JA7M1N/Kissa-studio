@@ -32,13 +32,19 @@ import {
   videoGeom,
 } from "../lib/ffmpeg";
 
+export interface CreditsApi {
+  reserve(c: defaultCredits.CreditCharge, database?: DB): Promise<{ reservation: string }>;
+  commit(reservation: string, ms: number, database?: DB): Promise<unknown>;
+  release(reservation: string, database?: DB): Promise<unknown>;
+}
+
 export interface LipsyncDeps {
   provider: LipsyncProvider;
   database?: DB;
   storage?: ObjectStorage;
   ffmpeg?: (args: string[], timeoutMs?: number) => Promise<unknown>;
   probe?: typeof defaultProbe;
-  credits?: Pick<typeof defaultCredits, "reserve" | "commit" | "release">;
+  credits?: CreditsApi;
   enqueueFn?: typeof defaultEnqueue;
   fetchFn?: typeof fetch;
   webhookUrl?: string;
@@ -93,12 +99,15 @@ export async function submitSegments(
   const credits = deps.credits ?? defaultCredits;
   const { row, segs, logs } = await load(database, data.lipsyncJobId);
   const totalMs = segs.reduce((a, s) => a + s.end_ms - s.start_ms, 0);
-  const { reservation } = await credits.reserve({
-    workspaceId: row.workspace_id,
-    ms: totalMs,
-    reason: "lipsync",
-    ref: row.id,
-  });
+  const { reservation } = await credits.reserve(
+    {
+      workspaceId: row.workspace_id,
+      ms: totalMs,
+      reason: "lipsync",
+      ref: `lipsync:${row.id}`,
+    },
+    database,
+  );
   await database
     .update(lipsyncJobs)
     .set({ status: "submitting", started_at: new Date(), logs: { ...logs, reservation } })
@@ -154,7 +163,7 @@ export async function submitSegments(
     );
     return { submitted: segs.length };
   } catch (err) {
-    await credits.release(reservation);
+    await credits.release(reservation, database);
     await database
       .update(lipsyncJobs)
       .set({
@@ -354,8 +363,12 @@ export async function spliceSegments(data: { lipsyncJobId: string }, deps: Lipsy
     // Credits: charge only what was lip-synced and kept; release the rest.
     if (logs.reservation) {
       if (succeededFrames > 0)
-        await credits.commit(logs.reservation, Math.round((succeededFrames / g.fps) * 1000));
-      else await credits.release(logs.reservation);
+        await credits.commit(
+          logs.reservation,
+          Math.round((succeededFrames / g.fps) * 1000),
+          database,
+        );
+      else await credits.release(logs.reservation, database);
     }
     const status = use.length ? "done" : "failed";
     await database
