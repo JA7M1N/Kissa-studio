@@ -62,12 +62,15 @@ describe("ffmpeg builders", () => {
       `"-f lavfi -t 5.000 -i anullsrc=r=48000:cl=mono -i l0.wav -i l1.wav -filter_complex [1:a]adelay=300:all=1[d0];[2:a]adelay=2100:all=1[d1];[0:a][d0][d1]amix=inputs=3:duration=first:normalize=0[out] -map [out] -ar 48000 -ac 1 -c:a pcm_s16le dialogue.wav"`,
     );
     expect(mixArgs({ dialogue: "d.wav", bed: "mne.wav", bedKind: "mne", output: "mix.wav" }).join(" ")).toMatchInlineSnapshot(
-      `"-i mne.wav -i d.wav -filter_complex [1:a]aresample=48000,asplit=2[sc][dlg];[0:a]aresample=48000[bed];[bed][sc]sidechaincompress=threshold=0.05:ratio=8:attack=20:release=300[ducked];[ducked][dlg]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[out] -map [out] -ar 48000 -ac 2 -c:a pcm_s16le mix.wav"`,
+      `"-i mne.wav -i d.wav -filter_complex [1:a]aresample=48000,asplit=2[sc][dlg];[0:a]aresample=48000[bed];[bed][sc]sidechaincompress=threshold=0.05:ratio=8:attack=20:release=300[ducked];[ducked][dlg]amix=inputs=2:duration=longest:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[out] -map [out] -ar 48000 -ac 2 -c:a pcm_s16le mix.wav"`,
     );
     expect(mixArgs({ dialogue: "d.wav", output: "mix.wav" }).join(" ")).toMatchInlineSnapshot(
       `"-i d.wav -filter_complex [0:a]aresample=48000,loudnorm=I=-16:TP=-1.5:LRA=11[out] -map [out] -ar 48000 -ac 2 -c:a pcm_s16le mix.wav"`,
     );
     expect(mixArgs({ dialogue: "d.wav", bed: "orig.wav", bedKind: "original", output: "m.wav" }).join(" ")).toContain("ratio=20");
+    const fixed = mixArgs({ dialogue: "d.wav", bed: "mne.wav", output: "m.wav", durationMs: 6000 }).join(" ");
+    expect(fixed).toContain("loudnorm=I=-16:TP=-1.5:LRA=11,apad[out]");
+    expect(fixed).toContain("-map [out] -t 6.000 ");
     expect(muxArgs("v.mp4", "m.wav", "o.mp4").join(" ")).toMatchInlineSnapshot(`"-i v.mp4 -i m.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest o.mp4"`);
   });
 });

@@ -95,16 +95,19 @@ export const LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11";
  * bed='original': the original full mix ducked about 12 dB (original dialogue may bleed).
  * No bed: dialogue only, loudness-normalised.
  */
-export function mixArgs(p: { dialogue: string; bed?: string; bedKind?: "mne" | "original"; output: string }): string[] {
-  if (!p.bed) return ["-i", p.dialogue, "-filter_complex", `[0:a]aresample=48000,${LOUDNORM}[out]`, "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", p.output];
+export function mixArgs(p: { dialogue: string; bed?: string; bedKind?: "mne" | "original"; output: string; durationMs?: number }): string[] {
+  // loudnorm can drop the last few hundred ms on some builds: pad and cut to the exact length.
+  const fix = p.durationMs ? ",apad" : "";
+  const len = p.durationMs ? ["-t", (p.durationMs / 1000).toFixed(3)] : [];
+  if (!p.bed) return ["-i", p.dialogue, "-filter_complex", `[0:a]aresample=48000,${LOUDNORM}${fix}[out]`, "-map", "[out]", ...len, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", p.output];
   const duck = p.bedKind === "original" ? "sidechaincompress=threshold=0.02:ratio=20:attack=20:release=300:makeup=1" : "sidechaincompress=threshold=0.05:ratio=8:attack=20:release=300";
   const filter = [
     "[1:a]aresample=48000,asplit=2[sc][dlg]",
     `[0:a]aresample=48000[bed]`,
     `[bed][sc]${duck}[ducked]`,
-    `[ducked][dlg]amix=inputs=2:duration=first:normalize=0,${LOUDNORM}[out]`,
+    `[ducked][dlg]amix=inputs=2:duration=longest:normalize=0,${LOUDNORM}${fix}[out]`,
   ].join(";");
-  return ["-i", p.bed, "-i", p.dialogue, "-filter_complex", filter, "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", p.output];
+  return ["-i", p.bed, "-i", p.dialogue, "-filter_complex", filter, "-map", "[out]", ...len, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", p.output];
 }
 
 /** Put the new mix under the edited video: copy video, AAC 192k. */

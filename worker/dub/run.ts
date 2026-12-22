@@ -214,7 +214,7 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
     await ff(stemArgs(placed.map((p) => ({ file: p.file, start_ms: p.start_ms })), files.dialogue, totalMs), 300_000);
     await progress(75);
     files.mix = path.join(dir, `mix_${lang}.wav`);
-    await ff(mixArgs({ dialogue: files.dialogue, bed: bedFile, bedKind: sources.mne ? "mne" : "original", output: files.mix }), 300_000);
+    await ff(mixArgs({ dialogue: files.dialogue, bed: bedFile, bedKind: sources.mne ? "mne" : "original", output: files.mix, durationMs: totalMs }), 300_000);
     const finalize = deps.finalizeMedia ?? finalizeMedia;
     files.mix = await finalize(files.mix, { kind: "mix", language: lang });
     if (files.source_video) {
