@@ -109,6 +109,15 @@ export function ReviewDesk(props: {
     }
   }
 
+  async function dubAll() {
+    try {
+      const out = await apiFetch<{ job_ids: string[] }>(`${base}/dub`, { method: "POST", body: JSON.stringify({}) });
+      toast.success(`Dubbing ${out.job_ids.length} episode(s), two at a time. Open "dub" on an episode to check it.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't start dubbing");
+    }
+  }
+
   async function retranslate(episodeId: string) {
     try {
       const { job_id } = await apiFetch<{ job_id: string }>(`${base}/translate`, { method: "POST", body: JSON.stringify({ episode_id: episodeId }) });
@@ -132,7 +141,12 @@ export function ReviewDesk(props: {
         <h1 className="text-lg font-semibold">
           {props.title}: {LANGUAGE_LABELS[props.sourceLanguage] ?? props.sourceLanguage} → {LANGUAGE_LABELS[loc.target_language] ?? loc.target_language}
         </h1>
-        <Button asChild size="sm" variant="outline" className="ml-auto">
+        {props.canEdit && (
+          <Button size="sm" variant="outline" className="ml-auto" onClick={dubAll}>
+            Dub all approved episodes
+          </Button>
+        )}
+        <Button asChild size="sm" variant="outline" className={props.canEdit ? "" : "ml-auto"}>
           <Link href={`/w/${slug}/series/${seriesId}/localize/${loc.target_language}/cast`}>Voice casting</Link>
         </Button>
         <label className="flex items-center gap-2 text-sm">
@@ -160,6 +174,9 @@ export function ReviewDesk(props: {
                   ↻
                 </Button>
               )}
+              <Link className="text-xs underline" href={`/w/${slug}/series/${seriesId}/localize/${loc.target_language}/qa/${id}`}>
+                dub
+              </Link>
             </span>
           ))}
         </div>

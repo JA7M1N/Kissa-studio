@@ -179,3 +179,19 @@ export function validateSrt(text: string, opts: SrtOptions = DEFAULT_SRT): SrtEr
   });
   return errors;
 }
+
+/** Parse SRT into cues (lenient: BOM, CRLF, "." or "," millis). Bad blocks are skipped. */
+export function parseSrt(text: string): Cue[] {
+  const out: Cue[] = [];
+  for (const b of text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").trim().split(/\n{2,}/)) {
+    const rows = b.split("\n");
+    const ti = rows.findIndex((r) => r.includes("-->"));
+    if (ti < 0) continue;
+    const [a, z] = rows[ti].split("-->");
+    const start = parseTime(a);
+    const end = parseTime(z.trim().split(/\s+/)[0]);
+    if (start === null || end === null || end <= start) continue;
+    out.push({ index: out.length + 1, start_ms: start, end_ms: end, lines: rows.slice(ti + 1) });
+  }
+  return out.sort((x, y) => x.start_ms - y.start_ms).map((c, i) => ({ ...c, index: i + 1 }));
+}

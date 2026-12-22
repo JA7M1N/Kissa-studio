@@ -30,4 +30,6 @@ jobs:
       - run: pnpm typecheck
       # Chromium for the PDF export smoke test (tests/unit/pdf-export.test.ts)
       - run: pnpm exec playwright install --with-deps chromium
+      # ffmpeg for the dubbing pipeline test (tests/integration/dub.test.ts)
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pnpm test

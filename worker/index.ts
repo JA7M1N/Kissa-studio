@@ -8,7 +8,7 @@ import { env } from "@/lib/server/env";
 import { sql } from "@/lib/server/db";
 import { JOB_NAMES } from "@/lib/server/jobs";
 import { logger } from "@/lib/log";
-import { handlers, type JobContext } from "./registry";
+import { handlers, workOptions, type JobContext } from "./registry";
 
 async function main() {
   const e = env(); // fail fast on bad env
@@ -19,7 +19,7 @@ async function main() {
   for (const name of JOB_NAMES) {
     await boss.createQueue(name);
     const handler = handlers[name];
-    await boss.work(name, { batchSize: 1 }, async (jobs) => {
+    await boss.work(name, { batchSize: 1, ...workOptions[name] }, async (jobs) => {
       const job = jobs[0];
       const ctx: JobContext = {
         progress: async (pct) => {
