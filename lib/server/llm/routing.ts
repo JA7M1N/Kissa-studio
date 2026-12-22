@@ -52,6 +52,7 @@ export const DEFAULT_ROUTES: Record<FeatureKey, Route[]> = {
   "embed.style": [{ provider: "openai", model: MODELS.openai.embed }],
   "style.classify": [...CHEAP],
   "script.summary": [...CHEAP],
+  "export.shotlist": [...CHEAP],
 };
 
 function isValidRoute(r: unknown): r is Route {

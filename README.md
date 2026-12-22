@@ -160,3 +160,13 @@ pnpm lint && pnpm typecheck && pnpm test
 - Series health (`eval.series`) on the episodes page: retention risks, pacing, paywall, character arcs, genre fit.
 - Calibration at `/w/:slug/settings/evaluator` (head writer and above): score evaluated episodes on the same rubric (stored with `model = 'human'`); Compare shows agreement (|human − model| ≤ 1) per dimension and overall against the 70% target.
 - `hookCheckPublic()` (cheap route, hook + cliffhanger + 3 fixes, nothing stored) is ready for the public Hook Checker in prompt 18.
+
+### Exports (prompt 11)
+
+- Episodes page → Exports: PDF script, Fountain, Excel production sheet, JSON (for AI-video tools) or the writers' package ZIP (all four + `manifest.json` with versions and AI share per episode). Approved versions only by default, or latest drafts; any episode range.
+- Every export is a worker job (`export.run`) that uploads to object storage and creates a `media_assets` row with `ai_assisted: true`; downloads are signed URLs valid for one hour; every export is audited.
+- PDF (`worker/exports/pdf.ts`): escaped HTML printed by headless Chromium (Playwright). Noto fonts for the scripts actually used are embedded as base64 `@font-face`, so conjuncts shape correctly on any machine. Title page with credited writers (authors of human/mixed versions, editable), studio, date and the AI-assisted drafting line (editable); optional watermark and beat-summary page; HOOK / CLIFFHANGER labels in the margin. The HTML is a plain template, not React SSR: the worker runs with the `react-server` condition, where `react-dom/server` is unavailable.
+- Fountain (`lib/exports/fountain.ts`): Indic character names are forced with `@`, non-INT/EXT headings with `.`, on-screen text and markers as notes. Golden files in `tests/fixtures/exports` (`UPDATE_GOLDEN=1` to refresh).
+- Excel (`worker/exports/xlsx.ts`): Episodes, By Location (for 2-day shoot planning), By Actor, Shot List, Props & Wardrobe; frozen headers, filters, Nirmala UI font.
+- Shot lists (`export.shotlist`, cheap model) are generated on request and cached on the script version.
+- Local PDF tests need Chromium: in this repo's dev container use `CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm test`; CI installs it with `playwright install --with-deps chromium`. The worker image installs it too.
