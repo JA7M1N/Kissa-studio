@@ -51,6 +51,7 @@ export const DEFAULT_ROUTES: Record<FeatureKey, Route[]> = {
   "hookcheck.public": [...CHEAP],
   "embed.style": [{ provider: "openai", model: MODELS.openai.embed }],
   "style.classify": [...CHEAP],
+  "script.summary": [...CHEAP],
 };
 
 function isValidRoute(r: unknown): r is Route {

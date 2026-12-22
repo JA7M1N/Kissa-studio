@@ -1,0 +1,9 @@
+{ "blocks": [
+  { "type": "scene", "text": "INT. OFFICE CABIN - DAY" },
+  { "type": "action", "text": "Arjun delivery bag रखता है।" },
+  { "type": "dialogue", "character": "Vikram", "text": "तुम जैसे delivery boys की औकात क्या है?" },
+  { "type": "hook_marker" },
+  { "type": "dialogue", "character": "Arjun", "text": "औकात तो कल board meeting में पता चलेगी, sir." },
+  { "type": "cliffhanger_marker" },
+  { "type": "dialogue", "character": "Vikram", "text": "यह shares तुम्हारे नाम पे कैसे?" }
+], "language": "hinglish" }

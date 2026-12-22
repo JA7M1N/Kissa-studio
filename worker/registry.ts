@@ -3,6 +3,7 @@ import type { JobName } from "@/lib/server/jobs";
 import { beatsGenerate, beatsScore } from "./jobs/beats";
 import { bibleGenerate } from "./jobs/bible";
 import { healthPing } from "./jobs/health";
+import { scriptBatch, scriptDraft } from "./jobs/scripts";
 import { styleIngest, styleRevoke } from "./jobs/style";
 
 export interface JobContext {
@@ -20,4 +21,6 @@ export const handlers: Record<JobName, JobHandler<never>> = {
   "style.revoke": styleRevoke,
   "beats.generate": beatsGenerate,
   "beats.score": beatsScore,
+  "script.draft": scriptDraft,
+  "script.batch": scriptBatch,
 };

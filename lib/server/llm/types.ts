@@ -22,6 +22,7 @@ export const FEATURE_KEYS = [
   "hookcheck.public",
   "embed.style",
   "style.classify",
+  "script.summary",
 ] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 

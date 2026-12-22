@@ -81,3 +81,15 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Indic script text: font fallback chain per script; always pair with a lang attribute. */
+.script-text { font-family: var(--font-geist-sans), var(--font-noto-latn), var(--font-noto-deva), var(--font-noto-taml), var(--font-noto-telu), var(--font-noto-knda), var(--font-noto-mlym), var(--font-noto-beng), var(--font-noto-gujr), var(--font-noto-guru), var(--font-noto-orya), sans-serif; }
+.script-Deva { font-family: var(--font-noto-deva), var(--font-noto-latn), sans-serif; }
+.script-Taml { font-family: var(--font-noto-taml), var(--font-noto-latn), sans-serif; }
+.script-Telu { font-family: var(--font-noto-telu), var(--font-noto-latn), sans-serif; }
+.script-Knda { font-family: var(--font-noto-knda), var(--font-noto-latn), sans-serif; }
+.script-Mlym { font-family: var(--font-noto-mlym), var(--font-noto-latn), sans-serif; }
+.script-Beng { font-family: var(--font-noto-beng), var(--font-noto-latn), sans-serif; }
+.script-Gujr { font-family: var(--font-noto-gujr), var(--font-noto-latn), sans-serif; }
+.script-Guru { font-family: var(--font-noto-guru), var(--font-noto-latn), sans-serif; }
+.script-Orya { font-family: var(--font-noto-orya), var(--font-noto-latn), sans-serif; }

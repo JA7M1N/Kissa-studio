@@ -1,0 +1,9 @@
+{ "blocks": [
+  { "type": "scene", "text": "INT. VEEDU - NIGHT" },
+  { "type": "action", "text": "Kavya opens the letter. Her hands shake." },
+  { "type": "dialogue", "character": "Kavya", "text": "இது அப்பாவோட கையெழுத்து தானே?" },
+  { "type": "hook_marker" },
+  { "type": "dialogue", "character": "Surya", "text": "ஆமா. ஆனா அவர் இறந்து பத்து வருஷம் ஆச்சு." },
+  { "type": "cliffhanger_marker" },
+  { "type": "action", "text": "The letter is dated yesterday." }
+], "language": "ta" }

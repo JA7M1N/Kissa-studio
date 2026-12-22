@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { AlertTriangle, GripVertical, Plus, RefreshCw, Trash2, Wand2 } from "lucide-react";
 import { apiFetch, jobErrorMessage, pollJob } from "@/lib/client-api";
@@ -135,6 +136,7 @@ export function BeatPlanner(props: {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{props.title} · Beats</h1>
+        <Link className="text-sm underline" href={`/w/${props.slug}/series/${props.seriesId}/episodes`}>Episodes and scripts</Link>
         {props.canEdit && (
           <div className="ml-auto flex items-center gap-2">
             <Input type="number" className="w-20" min={props.initial.format.paywall_episode} max={120} value={count} onChange={(e) => setCount(Number(e.target.value))} title="Episodes" />

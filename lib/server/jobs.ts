@@ -6,7 +6,7 @@ import { logger } from "./logger";
 import { AppError } from "./errors";
 
 /** All job names in one place so producers and the worker agree. */
-export const JOB_NAMES = ["health.ping", "bible.generate", "style.ingest", "style.revoke", "beats.generate", "beats.score"] as const;
+export const JOB_NAMES = ["health.ping", "bible.generate", "style.ingest", "style.revoke", "beats.generate", "beats.score", "script.draft", "script.batch"] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
 export type JobState = "created" | "retry" | "active" | "completed" | "cancelled" | "failed";

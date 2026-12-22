@@ -132,3 +132,11 @@ pnpm lint && pnpm typecheck && pnpm test
 * "Fix" only proposes a beat (`POST /api/w/[slug]/episodes/[eid]/beat/fix`); nothing changes until
   the user accepts the diff. Editing a beat marks its scores stale.
 * The paywall planner stores a per-series override (8–12) in `series.paywall_override`.
+
+### Script generator (prompt 8)
+
+- Episodes page `/w/:slug/series/:id/episodes`: status, version, estimated length and continuity flags per episode; generate one draft or select several for a batch.
+- `POST /api/w/:slug/series/:id/episodes/draft {episode_ids}` enqueues `script.draft` (one episode) or `script.batch` (several, drafted one at a time in episode order so each sees the previous summaries). Writers can generate only episodes assigned to them; head writers and above any.
+- Pipeline (`lib/server/scripts.ts`): context (beat, cast with speech styles and catchphrases, glossary, last 3 episode summaries, up to 3 style-memory examples when the workspace has samples in that language) → `script.draft` → wrong-script check (retry once if more than 20% of dialogue letters are in the wrong script; English words are allowed up to 40%) → hook/cliffhanger markers ensured → length guard (graphemes ÷ chars-per-second, 2 s per action block; up to two tighten/expand rewrites when outside the range by more than 15%) → colloquial register pass for ta/te/kn/ml/bn/mr or a Hindi dialect (Sarvam route; rejected if dialogue length changes by more than 10%) → continuity check (stored, not applied) → ≤120-word summary into `episodes.summary` → new `script_versions` row.
+- Speaking rate defaults to 14 graphemes/s; override per language in `workspace.settings.speech_rates` (e.g. `{"hi": 13}`) until TTS calibrates it.
+- Indic text renders with Noto Sans per script (`app/fonts.ts`, `.script-<Script>` classes, `components/app/script-text.tsx` sets `lang`).
