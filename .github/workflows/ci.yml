@@ -28,4 +28,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      # Chromium for the PDF export smoke test (tests/unit/pdf-export.test.ts)
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test

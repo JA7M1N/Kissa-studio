@@ -23,6 +23,7 @@ export const FEATURE_KEYS = [
   "embed.style",
   "style.classify",
   "script.summary",
+  "export.shotlist",
 ] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 
