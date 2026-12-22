@@ -1,5 +1,6 @@
 "use client";
 
+import { useDeclaration } from "@/components/app/declaration-dialog";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -56,6 +57,7 @@ export function DubQa(props: {
   canApprove: boolean;
 }) {
   const [qa, setQa] = useState(props.initial);
+  const declaration = useDeclaration();
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -95,10 +97,11 @@ export function DubQa(props: {
   }
 
   async function dub(extraTakes: Record<string, number> = takes) {
+    if (!(await declaration.confirm())) return;
     try {
       const { job_ids } = await apiFetch<{ job_ids: string[] }>(`${base}/dub`, {
         method: "POST",
-        body: JSON.stringify({ episode_ids: [ep.id], takes: extraTakes }),
+        body: JSON.stringify({ episode_ids: [ep.id], takes: extraTakes, declaration: true }),
       });
       setProgress(0);
       const done = await pollJob(job_ids[0], (j) => setProgress(j.progress ?? 0), {
@@ -150,6 +153,7 @@ export function DubQa(props: {
 
   return (
     <div className="space-y-4">
+      {declaration.dialog}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild size="sm" variant="ghost">
           <Link href={`/w/${props.slug}/series/${props.seriesId}/localize/${props.language}`}>

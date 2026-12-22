@@ -13,6 +13,9 @@ export type AppErrorCode =
   | "PROVIDER_ERROR"
   | "PROMPT_NOT_FOUND"
   | "PROMPT_RENDER_FAILED"
+  | "CONSENT_MISSING"
+  | "DECLARATION_REQUIRED"
+  | "GONE"
   | "INTERNAL";
 
 const DEFAULT_STATUS: Record<AppErrorCode, number> = {
@@ -29,6 +32,9 @@ const DEFAULT_STATUS: Record<AppErrorCode, number> = {
   PROVIDER_ERROR: 502,
   PROMPT_NOT_FOUND: 500,
   PROMPT_RENDER_FAILED: 500,
+  CONSENT_MISSING: 409,
+  DECLARATION_REQUIRED: 422,
+  GONE: 410,
   INTERNAL: 500,
 };
 

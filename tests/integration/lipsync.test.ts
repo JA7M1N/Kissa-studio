@@ -177,7 +177,7 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("lip-sync pipeline", () => {
         actor,
         locId,
         epId,
-        { segments: [{ start_ms: 1000, end_ms: 3000 }] },
+        { segments: [{ start_ms: 1000, end_ms: 3000 }], declaration: true },
         { database: ctx.db, enqueueFn: async () => "j", syncConfigured: true, usdInr: 88 },
       ),
     ).rejects.toThrow(/not enabled/);
@@ -198,6 +198,7 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("lip-sync pipeline", () => {
           { start_ms: 3000, end_ms: 5000 },
           { start_ms: 1000, end_ms: 2000 },
         ],
+        declaration: true,
       },
       { database: ctx.db, enqueueFn: async () => "j", syncConfigured: true, usdInr: 88 },
     );
@@ -344,7 +345,7 @@ describe.skipIf(!hasTestDb || !hasFfmpeg)("lip-sync pipeline", () => {
       actor,
       locId,
       epId,
-      { segments: [{ start_ms: 1000, end_ms: 2500 }] },
+      { segments: [{ start_ms: 1000, end_ms: 2500 }], declaration: true },
       { database: ctx.db, enqueueFn: async () => "j", syncConfigured: true, usdInr: 88 },
     );
     await expect(

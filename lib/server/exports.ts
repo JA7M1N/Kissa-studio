@@ -121,7 +121,8 @@ export async function exportDownloadUrl(workspaceId: string, assetId: string, de
   const database = deps.database ?? defaultDb();
   if (!/^[0-9a-f-]{36}$/i.test(assetId)) throw new AppError("NOT_FOUND", "File not found");
   const [a] = await database.select().from(mediaAssets).where(and(eq(mediaAssets.id, assetId), eq(mediaAssets.workspace_id, workspaceId)));
-  if (!a || a.disabled_at) throw new AppError("NOT_FOUND", "File not found");
+  if (!a) throw new AppError("NOT_FOUND", "File not found");
+  if (a.disabled_at) throw new AppError("GONE", "This file was disabled after a takedown request");
   const name = (a.metadata as { filename?: string }).filename ?? a.storage_key.split("/").pop();
   return (deps.storage ?? defaultStorage()).presignGet(a.storage_key, 3600, name);
 }

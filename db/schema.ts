@@ -641,6 +641,8 @@ export const complianceManifests = pgTable("compliance_manifests", {
   consent_ids: uuid("consent_ids").array().notNull().default(sql`'{}'::uuid[]`),
   user_declaration: jsonb("user_declaration").notNull().default({}),
   sha256: text("sha256"),
+  /** The full provenance record embedded in the file (and written as a sidecar for SRTs). */
+  provenance: jsonb("provenance").notNull().default({}),
 });
 
 export const takedownRequests = pgTable(
@@ -662,6 +664,16 @@ export const takedownRequests = pgTable(
     actioned_at: ts("actioned_at"),
     status: takedownStatusEnum("status").notNull().default("open"),
     notes: text("notes"),
+    /** Link to the asset as the complainant saw it, or a description when there is no link. */
+    asset_ref: text("asset_ref"),
+    description: text("description"),
+    /** {text, at, ip?}: the complainant's good-faith declaration. */
+    declaration: jsonb("declaration").notNull().default({}),
+    source: text("source").notNull().default("web"),
+    decision_reason: text("decision_reason"),
+    actioned_by: uuid("actioned_by"),
+    alerted_at: ts("alerted_at"),
+    escalated_at: ts("escalated_at"),
   },
   (t) => [
     index("takedown_requests_workspace_idx").on(t.workspace_id),

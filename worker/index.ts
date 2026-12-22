@@ -40,6 +40,8 @@ async function main() {
     });
     logger.info({ queue: name }, "worker registered");
   }
+  // Takedown SLA escalation (Prompt 16): every 15 minutes, UTC.
+  await boss.schedule("takedown.escalate", "*/15 * * * *", {}, { tz: "UTC" });
 
   const shutdown = async (signal: string) => {
     logger.info({ signal }, "worker shutting down");

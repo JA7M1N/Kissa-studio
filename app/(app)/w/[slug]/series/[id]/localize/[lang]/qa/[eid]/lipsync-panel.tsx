@@ -1,5 +1,6 @@
 "use client";
 
+import { useDeclaration } from "@/components/app/declaration-dialog";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Sparkles, Trash2, Undo2 } from "lucide-react";
@@ -44,6 +45,7 @@ export function LipsyncPanel(props: {
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [job, setJob] = useState<Job | null>(null);
   const [busy, setBusy] = useState(false);
+  const declaration = useDeclaration();
   const problem = segments.length
     ? validateSegments(segments, props.durationMs)
     : "Add at least one close-up segment";
@@ -98,7 +100,11 @@ export function LipsyncPanel(props: {
       return;
     setBusy(true);
     try {
-      await apiFetch(base, { method: "POST", body: JSON.stringify({ model, segments }) });
+      if (!(await declaration.confirm())) return;
+      await apiFetch(base, {
+        method: "POST",
+        body: JSON.stringify({ model, segments, declaration: true }),
+      });
       toast.success("Lip-sync started. This can take a while.");
       const r = await apiFetch<{ job: Job | null }>(base);
       setJob(r.job);
@@ -129,6 +135,7 @@ export function LipsyncPanel(props: {
   const running = job && !["done", "failed"].includes(job.status);
   return (
     <Card>
+      {declaration.dialog}
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           Lip-sync <Badge variant="secondary">Beta</Badge>

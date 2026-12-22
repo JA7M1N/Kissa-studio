@@ -217,3 +217,14 @@ Behind the `lipsync_beta` workspace flag, on the dub QA page of an episode that 
 - Cost: vendor cost is output frames × the per-frame rate in `config/lipsync-pricing.json`; credits are charged only for segments that were lip-synced and kept, and released when nothing succeeds.
 
 Env: `SYNC_API_KEY`, `SYNC_WEBHOOK_SECRET`, and `APP_URL` reachable by sync.so for webhooks.
+
+### Compliance (prompt 16)
+
+Product behaviour for the India IT Amendment Rules 2026, not legal advice (TODO: legal review of label wording, metadata and the takedown flow).
+
+- **Finaliser** (`worker/lib/finalize.ts`), the last step of every dub and lip-sync: a cloned voice needs a valid, non-revoked consent covering the language and series (`CONSENT_MISSING` otherwise); videos get a visible label (bilingual by default, from the platform profile's `delivery_spec.label`, burned in with libass so Devanagari shapes correctly); MP4s carry `kissa_*` tags (`ffprobe -show_format -print_format json out.mp4 | jq .format.tags`), WAVs an ICMT comment and BWF bext, SRTs a `<name>.provenance.json` sidecar; the output is verified with ffprobe and a `compliance_manifests` row is written with the sha256.
+- **Declaration**: dubbing, lip-sync and delivery packages are refused without the exporter's AI-content declaration, which is stored in each manifest.
+- **Delivery package** (review desk, "Delivery package"): one ZIP per language with MP4s (lip-synced when available), stems, SRTs, provenance JSONs, `manifest.json` and `consent_summary.pdf` (no contact details). Media made before labelling is left out and listed.
+- **Takedowns**: public `/report` (no login) creates a request with a 2-hour SLA and alerts on-call at once (`TAKEDOWN_ALERT_EMAIL` via Resend, `TAKEDOWN_ALERT_WEBHOOK` for a WhatsApp/SMS bridge, optional `SLACK_WEBHOOK_URL`). `/admin/takedowns` (platform admins) sorts by deadline with a countdown; "Disable asset" blocks downloads (410) and moves the object to a fresh key so issued signed URLs die. A cron job re-alerts every 15 minutes inside the last 30 minutes.
+- **Audit**: Settings → Audit log for owners and admins, with filters and CSV export.
+- C2PA signing: interface stub only (flag `c2pa`).

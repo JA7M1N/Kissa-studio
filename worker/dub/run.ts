@@ -7,7 +7,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { characters as charactersTable, dubJobs, episodes, localizations, mediaAssets, scriptVersions, translatedLines, voiceCastings, voices, workspaces } from "@/db/schema";
 import { DEFAULT_GAP_MS, DEFAULT_SLACK_MS, MAX_REPHRASES, MAX_TEMPO, fitDecision, rollingRate, slotsFromCues, sequentialStarts, stripTags, ttsCacheKey, type Slot } from "@/lib/dub/fit";
@@ -29,6 +29,7 @@ import { getSeries } from "@/lib/server/series";
 import { assetKey, storage as defaultStorage, type ObjectStorage } from "@/lib/server/storage";
 import { synthesizeLogged, ttsCost, type TtsDeps, type TtsProviderId } from "@/lib/server/tts";
 import { wavInfo } from "@/lib/server/tts/wav";
+import { finalizeMedia, recordManifest, type Finalized } from "../lib/finalize";
 import { atempoArgs, ffmpeg as defaultFfmpeg, mixArgs, muxArgs, normalizeArgs, probe as defaultProbe, stemArgs } from "../lib/ffmpeg";
 
 export interface DubDeps extends TtsDeps {
@@ -37,16 +38,11 @@ export interface DubDeps extends TtsDeps {
   onProgress?: (pct: number) => unknown;
   ffmpeg?: (args: string[], timeoutMs?: number) => Promise<unknown>;
   probe?: typeof defaultProbe;
-  /** Prompt 16 hook: label + metadata on the final media. */
-  finalizeMedia?: (file: string, info: { kind: "video" | "mix"; language: string }) => Promise<string>;
+  /** Compliance finaliser (label, metadata, consent pre-check). Injectable for tests. */
+  finalize?: typeof finalizeMedia;
 }
 
 const rephraseSchema = z.object({ line: z.string().min(1).max(1000) });
-
-/** Default finaliser: no-op until the compliance render step (Prompt 16) replaces it. */
-export async function finalizeMedia(file: string): Promise<string> {
-  return file;
-}
 
 export async function runDub(job: DubJobData, deps: DubDeps) {
   const database = deps.database ?? defaultDb();
@@ -215,12 +211,21 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
     await progress(75);
     files.mix = path.join(dir, `mix_${lang}.wav`);
     await ff(mixArgs({ dialogue: files.dialogue, bed: bedFile, bedKind: sources.mne ? "mne" : "original", output: files.mix, durationMs: totalMs }), 300_000);
-    const finalize = deps.finalizeMedia ?? finalizeMedia;
-    files.mix = await finalize(files.mix, { kind: "mix", language: lang });
+    // ---- compliance: consent pre-check, label, metadata (Prompt 16) ----------------
+    const voiceIds = [...new Set(logs.map((l) => l.voice_id))];
+    const usedVoices = voiceIds.length ? await database.select({ provider: voices.provider }).from(voices).where(inArray(voices.id, voiceIds)) : [];
+    const finalize = deps.finalize ?? finalizeMedia;
+    const fin = (file: string, kind: "video" | "audio" | "srt") =>
+      finalize(
+        { file, kind, workspaceId: job.workspaceId, seriesId: s.id, language: lang, voiceIds, components: ["dub"], models: usedVoices.map((v) => `tts:${v.provider}`), declaration: job.declaration ?? null },
+        { database, ffmpeg: ff, probe },
+      );
+    const manifests: Record<string, Finalized> = {};
+    manifests.mix = await fin(files.mix, "audio");
     if (files.source_video) {
       files.video = path.join(dir, `episode_${ep.number}_${lang}.mp4`);
       await ff(muxArgs(files.source_video, files.mix, files.video), 300_000);
-      files.video = await finalize(files.video, { kind: "video", language: lang });
+      manifests.video = await fin(files.video, "video");
     }
     await progress(88);
 
@@ -229,8 +234,11 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
     const sub = await episodeSubtitles(job.workspaceId, loc.id, ep.id, {}, { database, timings });
     if (sub.errors.length) warnings.push(`${sub.errors.length} subtitle issue(s), e.g. cue ${sub.errors[0].cue}: ${sub.errors[0].message}`);
 
+    files.srt = path.join(dir, `episode_${ep.number}_${lang}.srt`);
+    await writeFile(files.srt, sub.srt, "utf8");
+    manifests.srt = await fin(files.srt, "srt");
+
     // ---- g) assets + dub_jobs row --------------------------------------------------
-    const voiceIds = [...new Set(logs.map((l) => l.voice_id))];
     const save = async (role: string, kind: "dialogue_stem" | "mix" | "video" | "srt", body: Buffer, mime: string, filename: string, durationMs?: number, extra: Record<string, unknown> = {}) => {
       const id = randomUUID();
       const key = assetKey(job.workspaceId, "dubs", id, filename);
@@ -249,6 +257,11 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
         language: lang,
         metadata: { role, dub_job_id: dubRow.id, ai_generated: true, ai_components: { dub: true }, voice_ids: voiceIds, filename, ...extra },
       });
+      const m = manifests[role];
+      if (m) {
+        await recordManifest(database, id, m);
+        if (m.sidecar) await store.put(`${key}.provenance.json`, m.sidecar, "application/json");
+      }
       return id;
     };
     const n = String(ep.number).padStart(3, "0");

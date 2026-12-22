@@ -25,6 +25,7 @@ export default async function WorkspaceLayout({
     { href: `/w/${slug}/settings/evaluator`, label: "Evaluator", show: can(member, "edit_bible") },
     { href: `/w/${slug}/settings/consent`, label: "Consent", show: can(member, "manage_consent") },
     { href: `/w/${slug}/settings/members`, label: "Members", show: can(member, "manage_members") },
+    { href: `/w/${slug}/settings/audit`, label: "Audit log", show: can(member, "view_audit") },
     { href: `/w/${slug}/settings/billing`, label: "Billing", show: can(member, "manage_billing") },
   ];
   return (

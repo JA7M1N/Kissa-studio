@@ -32,6 +32,9 @@ export const envSchema = z.object({
   /** sync.so webhook signing secret (whsec_...); webhooks are refused without it in production. */
   SYNC_WEBHOOK_SECRET: optional,
   RESEND_API_KEY: optional,
+  TAKEDOWN_ALERT_EMAIL: optional,
+  TAKEDOWN_ALERT_WEBHOOK: optional,
+  SLACK_WEBHOOK_URL: optional,
   RAZORPAY_KEY_ID: required,
   RAZORPAY_KEY_SECRET: required,
   RAZORPAY_WEBHOOK_SECRET: required,

@@ -10,6 +10,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { lipsyncJobs, mediaAssets } from "@/db/schema";
 import { TERMINAL, type SegmentState } from "@/lib/lipsync/segments";
+import type { UserDeclaration } from "@/lib/compliance";
 import { audit } from "@/lib/server/audit";
 import * as defaultCredits from "@/lib/server/credits";
 import { db as defaultDb, type DB } from "@/lib/server/db";
@@ -18,6 +19,7 @@ import { enqueue as defaultEnqueue } from "@/lib/server/jobs";
 import { lipsyncPricing, recordGeneration, spliceDedupeKey } from "@/lib/server/lipsync";
 import type { LipsyncProvider } from "@/lib/server/lipsync/sync";
 import { assetKey, storage as defaultStorage, type ObjectStorage } from "@/lib/server/storage";
+import { finalizeMedia, recordManifest } from "../lib/finalize";
 import {
   concatArgs,
   conformArgs,
@@ -41,19 +43,39 @@ export interface LipsyncDeps {
   fetchFn?: typeof fetch;
   webhookUrl?: string;
   usdInr?: number;
-  finalizeMedia?: (file: string, info: { kind: "video"; language: string }) => Promise<string>;
+  finalize?: typeof finalizeMedia;
 }
 
 type Logs = {
   model: string;
   dub_job_id: string;
   source_asset_id: string;
+  mix_asset_id?: string;
+  voice_ids?: string[];
+  declaration?: UserDeclaration;
   rejected?: number[];
   reservation?: string;
   error?: string;
   poll_attempts?: number;
   estimate?: { vendor_paise: number };
 };
+
+async function findMix(database: DB, workspaceId: string, logs: Logs) {
+  if (logs.mix_asset_id) {
+    const [a] = await database
+      .select()
+      .from(mediaAssets)
+      .where(eq(mediaAssets.id, logs.mix_asset_id));
+    if (a) return a;
+  }
+  return (
+    await database.select().from(mediaAssets).where(eq(mediaAssets.workspace_id, workspaceId))
+  ).find(
+    (a) =>
+      (a.metadata as { dub_job_id?: string }).dub_job_id === logs.dub_job_id &&
+      (a.metadata as { role?: string }).role === "mix",
+  );
+}
 
 async function load(database: DB, id: string) {
   const [row] = await database.select().from(lipsyncJobs).where(eq(lipsyncJobs.id, id));
@@ -87,16 +109,7 @@ export async function submitSegments(
       .select()
       .from(mediaAssets)
       .where(eq(mediaAssets.id, logs.source_asset_id));
-    const mixAsset = (
-      await database
-        .select()
-        .from(mediaAssets)
-        .where(eq(mediaAssets.workspace_id, row.workspace_id))
-    ).find(
-      (a) =>
-        (a.metadata as { dub_job_id?: string; role?: string }).dub_job_id === logs.dub_job_id &&
-        (a.metadata as { role?: string }).role === "mix",
-    );
+    const mixAsset = await findMix(database, row.workspace_id, logs);
     if (!src || !mixAsset) throw new AppError("CONFLICT", "The dubbed video is gone");
     const video = path.join(dir, "src.mp4");
     const mix = path.join(dir, "mix.wav");
@@ -271,15 +284,29 @@ export async function spliceSegments(data: { lipsyncJobId: string }, deps: Lipsy
     await writeFile(list, pieces.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join("\n"));
     const silent = path.join(dir, "joined.mp4");
     await ff(concatArgs(list, silent), 300_000);
-    // Audio: the dub mix from the source video, unchanged.
-    const audio = path.join(dir, "audio.m4a");
-    await ff(["-i", video, "-vn", "-c:a", "copy", audio]);
-    let out = path.join(dir, "out.mp4");
+    // Audio: the full dub mix, unchanged.
+    const audio = path.join(dir, "mix.wav");
+    const mixAsset = await findMix(database, row.workspace_id, logs);
+    if (!mixAsset) throw new AppError("CONFLICT", "The dub mix is gone");
+    await writeFile(audio, await store.get(mixAsset.storage_key));
+    const out = path.join(dir, "out.mp4");
     await ff(muxArgs(silent, audio, out), 300_000);
-    out = await (deps.finalizeMedia ?? (async (f) => f))(out, {
-      kind: "video",
-      language: src.language ?? "",
-    });
+    const fin = use.length
+      ? await (deps.finalize ?? finalizeMedia)(
+          {
+            file: out,
+            kind: "video",
+            workspaceId: row.workspace_id,
+            seriesId: mixAsset.series_id ?? src.series_id ?? "",
+            language: mixAsset.language ?? src.language ?? "",
+            voiceIds: logs.voice_ids ?? [],
+            components: ["dub", "lipsync"],
+            models: [`lipsync:${logs.model}`],
+            declaration: logs.declaration ?? null,
+          },
+          { database, ffmpeg: ff, probe: deps.probe ?? defaultProbe },
+        )
+      : null;
 
     const succeededFrames = use.reduce((a, s) => a + (s.frames ?? 0), 0);
     const pricing = lipsyncPricing();
@@ -296,13 +323,13 @@ export async function spliceSegments(data: { lipsyncJobId: string }, deps: Lipsy
         row.workspace_id,
         "lipsync",
         outputId,
-        `episode_lipsync_${src.language ?? ""}.mp4`,
+        `episode_lipsync_${mixAsset.language ?? ""}.mp4`,
       );
       await store.put(key, body, "video/mp4");
       await database.insert(mediaAssets).values({
         id: outputId,
         workspace_id: row.workspace_id,
-        series_id: src.series_id,
+        series_id: mixAsset.series_id ?? src.series_id,
         episode_id: row.episode_id,
         kind: "video",
         storage_key: key,
@@ -310,7 +337,7 @@ export async function spliceSegments(data: { lipsyncJobId: string }, deps: Lipsy
         bytes: body.length,
         duration_ms: (await (deps.probe ?? defaultProbe)(out)).duration_ms,
         checksum_sha256: createHash("sha256").update(body).digest("hex"),
-        language: src.language,
+        language: mixAsset.language ?? src.language,
         metadata: {
           role: "lipsync_video",
           lipsync_job_id: row.id,
@@ -322,6 +349,7 @@ export async function spliceSegments(data: { lipsyncJobId: string }, deps: Lipsy
           fps: g.fps,
         },
       });
+      if (fin) await recordManifest(database, outputId, fin);
     }
     // Credits: charge only what was lip-synced and kept; release the rest.
     if (logs.reservation) {
