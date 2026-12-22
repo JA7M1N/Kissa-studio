@@ -1,0 +1,20 @@
+{
+  "scores": {
+    "hook": { "score": 2, "reason": "Opens on tea and sunlight; nothing happens in the first 3 seconds.", "evidence_block_id": "b2" },
+    "escalation": { "score": 2, "reason": "No obstacle or reveal.", "evidence_block_id": "b5" },
+    "cliffhanger": { "score": 1, "reason": "Ends resolved: 'सब ठीक हो गया'.", "evidence_block_id": "b6" },
+    "pacing_length": { "score": 3, "reason": "Far shorter than the 60 s minimum.", "evidence_block_id": null },
+    "character_consistency": { "score": 6, "reason": "Nothing contradicts the bible, but nothing shows character either.", "evidence_block_id": null },
+    "dialogue_register": { "score": 3, "reason": "'अत्यंत मनोहर प्रतीत होता है' is textbook Hindi.", "evidence_block_id": "b3" },
+    "continuity": { "score": 7, "reason": "No conflicts with earlier episodes.", "evidence_block_id": null },
+    "arc_fit": { "score": 2, "reason": "Episode 5 sits in the drop-off zone and needs a twist.", "evidence_block_id": null },
+    "producibility": { "score": 9, "reason": "One location, two actors.", "evidence_block_id": null },
+    "content_safety": { "score": 10, "reason": "Nothing objectionable.", "evidence_block_id": null }
+  },
+  "line_comments": [
+    { "block_id": "b3", "severity": "warn", "comment": "Bookish register; nobody talks like this at home.", "suggested_text": "आज तो दिन बड़ा मस्त लग रहा है।" },
+    { "block_id": "b6", "severity": "critical", "comment": "Resolves the tension; end on a threat or reveal instead.", "suggested_text": "सब ठीक हो गया... तो फिर ये खून किसका है?" },
+    { "block_id": "b99", "severity": "info", "comment": "Points at a block that does not exist.", "suggested_text": null }
+  ],
+  "top_3_fixes": ["Open on a slap or a threat in the first line.", "End on an unresolved reveal.", "Rewrite b3 in spoken Hindi."]
+}

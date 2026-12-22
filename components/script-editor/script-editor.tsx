@@ -27,6 +27,7 @@ import { Action, CliffhangerMarker, Dialogue, HookMarker, OnscreenText, Scene, S
 import { CommentsPanel, type CommentRow } from "./comments-panel";
 import { VersionsDrawer } from "./versions-drawer";
 import { usePresence } from "./presence";
+import { ScriptDoctor, type DoctorEval } from "./script-doctor";
 
 export interface EditorProps {
   slug: string;
@@ -48,6 +49,8 @@ export interface EditorProps {
   perms: { edit: boolean; comment: boolean; approve: boolean };
   members: { user_id: string; label: string }[];
   comments: CommentRow[];
+  evaluation: DoctorEval | null;
+  canRunDoctor: boolean;
 }
 
 const AUTOSAVE_MS = 10_000;
@@ -283,6 +286,14 @@ export function ScriptEditor(p: EditorProps) {
     }
   }
 
+  async function loadVersion(versionId: string) {
+    const { version: v } = await apiFetch<{ version: { id: string; version_no: number; ai_share_pct: number; source: string; content: { blocks: Block[] } } }>(`${base}/versions/${versionId}`);
+    editor?.commands.setContent(toEditorDoc(v.content.blocks) as JSONContent, { emitUpdate: false });
+    setBlocks(v.content.blocks);
+    setVersion({ id: v.id, version_no: v.version_no, ai_share_pct: v.ai_share_pct, source: v.source });
+    setDirty(false);
+  }
+
   const reloadComments = useCallback(async () => setComments((await apiFetch<{ comments: CommentRow[] }>(`${base}/comments`)).comments), [base]);
 
   function startComment() {
@@ -457,6 +468,16 @@ export function ScriptEditor(p: EditorProps) {
             </CardContent>
           </Card>
         )}
+        <ScriptDoctor
+          base={base}
+          initial={p.evaluation}
+          canRun={p.canRunDoctor}
+          canApply={editable}
+          dirty={dirty}
+          blocks={blocks}
+          lang={p.bcp47}
+          onVersion={loadVersion}
+        />
         <CommentsPanel
           base={base}
           comments={comments}

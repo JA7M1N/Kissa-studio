@@ -50,6 +50,11 @@ export interface GenerateRequest {
   userId?: string;
   promptId: string;
   promptVersion: string;
+  /**
+   * Providers to try last (e.g. the family that drafted the script, so an evaluator
+   * judges with a different model). They stay as fallbacks.
+   */
+  avoidProviders?: ProviderId[];
 }
 
 /** What a provider receives: the request plus the model chosen by the router. */

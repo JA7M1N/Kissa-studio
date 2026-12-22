@@ -152,3 +152,11 @@ pnpm lint && pnpm typecheck && pnpm test
 - Workflow: Submit for review → Approve (sets the approved version, read-only) or Request changes; Reopen is audited.
 - Client review links: `POST /api/w/:slug/series/:id/review-links {expires_in_days, episodes}` returns a one-time token (stored hashed). `/r/:token` shows approved scripts with a viewer watermark; guests comment with name + email. Expired or revoked links answer 410.
 - One editor at a time: a soft lock (`episodes.edit_lock_user`, 60 s heartbeat, takeover audited) plus Supabase Realtime presence on `episode:<id>`.
+
+### Script Doctor (prompt 10)
+
+- Rubric v1 (`lib/eval/rubric.ts`): hook, escalation, cliffhanger, pacing/length, character consistency, dialogue register, continuity, arc fit, producibility, content safety. Overall = weighted mean.
+- "Run Script Doctor" in the editor sidebar enqueues `eval.episode`. The judge avoids the provider that drafted the script (the last `script.draft` call in `llm_calls` before the last AI version) through `avoidProviders` in the gateway; that provider stays as a last fallback. Results: score bars, top 3 fixes, line comments marked in the editor; Accept applies the suggested line as a new `mixed` version, Dismiss closes it.
+- Series health (`eval.series`) on the episodes page: retention risks, pacing, paywall, character arcs, genre fit.
+- Calibration at `/w/:slug/settings/evaluator` (head writer and above): score evaluated episodes on the same rubric (stored with `model = 'human'`); Compare shows agreement (|human − model| ≤ 1) per dimension and overall against the 70% target.
+- `hookCheckPublic()` (cheap route, hook + cliffhanger + 3 fixes, nothing stored) is ready for the public Hook Checker in prompt 18.

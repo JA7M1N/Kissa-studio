@@ -113,3 +113,6 @@
 .diff-del { background: #fee2e2; text-decoration: line-through; }
 .diff-ins { background: #dcfce7; }
 .watermark { pointer-events: none; position: fixed; inset: 0; display: flex; flex-wrap: wrap; align-content: space-around; justify-content: space-around; opacity: 0.08; font-size: 1.25rem; font-weight: 700; transform: rotate(-24deg); z-index: 50; overflow: hidden; }
+.script-editor [data-doctor="critical"] { box-shadow: inset 3px 0 0 #dc2626; }
+.script-editor [data-doctor="warn"] { box-shadow: inset 3px 0 0 #f59e0b; }
+.script-editor [data-doctor="info"] { box-shadow: inset 3px 0 0 #3b82f6; }
