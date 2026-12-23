@@ -99,6 +99,13 @@
       "when": 1797981868840,
       "tag": "0013_public_tools",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797983527739,
+      "tag": "0014_kpis",
+      "breakpoints": true
     }
   ]
 }

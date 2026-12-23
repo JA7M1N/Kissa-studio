@@ -39,6 +39,7 @@
     "@fontsource/noto-sans-telugu": "^5.3.1",
     "@google/genai": "^3.9.0",
     "@sentry/nextjs": "^11.27.0",
+    "@sentry/node": "11.27.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@tiptap/core": "^3.35.3",

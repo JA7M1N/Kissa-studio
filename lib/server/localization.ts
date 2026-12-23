@@ -340,7 +340,7 @@ export async function updateLine(actor: Actor, locId: string, lineId: string, ra
     const text = (input.target_text ?? "").normalize("NFC").trim();
     const keepGlossary = line.flags.includes("glossary_missing") && text === line.target_text;
     const flags = lineFlags({ source: line.source_text, target: text, targetScript: languageConfig(loc.target_language).script, glossaryMissing: keepGlossary });
-    patch = { target_text: text || null, flags, status: "edited" };
+    patch = { target_text: text || null, flags, status: "edited", ...(text !== line.target_text ? { edited_at: new Date() } : {}) };
   } else {
     if (!can({ role: actor.role }, "approve_translation")) throw new AppError("FORBIDDEN", "You can't approve translations");
     if (input.action === "approve" && !line.target_text) throw new AppError("CONFLICT", "Nothing to approve yet");

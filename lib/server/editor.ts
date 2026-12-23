@@ -1,4 +1,5 @@
 import "server-only";
+import { track } from "./analytics";
 import { assertFeature } from "./billing/entitlements";
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -455,6 +456,16 @@ export async function transition(actor: Actor, episodeId: string, raw: unknown, 
     { workspaceId: actor.workspaceId, actorId: actor.userId, action: `episode.${input.action}`, target: { type: "episode", id: ep.id }, payload: { from: ep.status, to: next, version_id: versionId } },
     database,
   );
+  if (input.action === "approve") {
+    const [stats] = await database
+      .select({
+        revisions: sql<number>`(select count(*) from audit_log a where a.target_type = 'episode' and a.target_id = ${ep.id}::text and a.action = 'episode.request_changes')`.mapWith(Number),
+        ai_share: sql<number | null>`(select ai_share_pct from script_versions where id = ${versionId})`,
+      })
+      .from(episodes)
+      .where(eq(episodes.id, ep.id));
+    track("episode_approved", { userId: actor.userId, workspaceId: actor.workspaceId, props: { revision_count: stats?.revisions ?? 0, ai_share_pct: stats?.ai_share == null ? null : Number(stats.ai_share), number: ep.number } });
+  }
   return { status: next, current_version_id: versionId };
 }
 

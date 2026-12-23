@@ -1,5 +1,6 @@
 import "server-only";
 import { auditLog } from "@/db/schema";
+import { trackAudit } from "./analytics";
 import type { DB } from "./db";
 import { db as defaultDb } from "./db";
 
@@ -28,4 +29,6 @@ export async function audit(input: AuditInput, tx: Executor = defaultDb()) {
     target_id: input.target?.id ?? null,
     payload: input.payload ?? {},
   });
+  // Product analytics for the actions that are also events (no payload text is sent).
+  trackAudit(input);
 }

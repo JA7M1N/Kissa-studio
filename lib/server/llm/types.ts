@@ -52,6 +52,8 @@ export interface GenerateRequest {
   userId?: string;
   promptId: string;
   promptVersion: string;
+  /** Series this call is for (cost per series). Defaults to the job's series. */
+  seriesId?: string;
   /**
    * Providers to try last (e.g. the family that drafted the script, so an evaluator
    * judges with a different model). They stay as fallbacks.

@@ -247,3 +247,14 @@ Env: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `BUSIN
 - **Landing** at `/` and `/hi` (static): hero, problem, how it works, format features, languages, compliance, writer credit, pricing generated from `config/plans.json`, FAQ, demo form (`leads` table, emailed to `FOUNDER_EMAIL`) and `CAL_LINK`. `sitemap.xml` and `robots.txt` included. Screenshots are an HTML placeholder until real ones exist.
 
 Env: `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_HASH_SALT`, `FOUNDER_EMAIL`, `CAL_LINK`.
+
+### Analytics, observability and admin (prompt 19)
+
+- **PostHog**: server-side events via `lib/server/analytics.ts`, grouped by workspace (`groups: {workspace}`). Most events come from audit actions (series_created, bible_generated, beats_generated, episode_drafted/submitted, doctor_run, suggestion_accepted, export_created, localization_started, line_approved/edited, dub_completed, lipsync_completed, credits_purchased, plan_changed); episode_approved (revision_count, ai_share_pct), beat_fix_accepted/rejected and hookcheck_used are sent directly. Properties are filtered to short scalars with safe names, so script text can't be sent. The browser only sends page views (autocapture and recordings off).
+- **Cost per series**: `llm_calls.series_id` and `tts_calls.series_id`, filled from the worker job's series (via `AsyncLocalStorage`) or `GenerateRequest.seriesId`.
+- **KPIs** at `/admin/kpis`, from SQL views (`kpi_*`, migration 0014): activation (median sign-up → first scored beat map), AI drafts approved in one round, translated lines accepted unedited, evaluator agreement, minutes dubbed and series per workspace, AI cost per series, vendor cost and revenue per dubbed minute, gross margin, manifest coverage and takedown SLA.
+- **Sentry** for Next.js (`instrumentation.ts`, `instrumentation-client.ts`) and the worker (tagged with the job name). **Logs** go to Axiom or Better Stack when their env is set.
+- **Admin console** `/admin` (only `ADMIN_EMAILS`; everyone else gets 404): workspaces with plan/seats/usage/balance, read-only workspace view (audited in that workspace's log), grant credits with a reason, feature flags, routing overrides, pricing viewer, voices, takedowns; `/admin/jobs` shows queue depth, failures (with Retry) and average duration.
+- **Daily digest** (`admin.digest`, 09:00 IST) to `FOUNDER_EMAIL`: sign-ups, paid conversions, failed jobs, AI spend vs revenue, open takedowns.
+
+Env: `ADMIN_EMAILS`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_SENTRY_DSN`, optional `AXIOM_TOKEN` + `AXIOM_DATASET` or `BETTERSTACK_SOURCE_TOKEN` + `BETTERSTACK_INGEST_HOST`.

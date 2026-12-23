@@ -28,6 +28,14 @@ export const envSchema = z.object({
   NAVANA_VOICES: optional,
   /** Comma-separated emails allowed into /admin (platform staff). */
   PLATFORM_ADMIN_EMAILS: optional,
+  ADMIN_EMAILS: optional,
+  // Observability (Prompt 19): Sentry for the browser, log shipping (either service)
+  NEXT_PUBLIC_SENTRY_DSN: optional,
+  NEXT_PUBLIC_POSTHOG_HOST: optional,
+  AXIOM_TOKEN: optional,
+  AXIOM_DATASET: optional,
+  BETTERSTACK_SOURCE_TOKEN: optional,
+  BETTERSTACK_INGEST_HOST: optional,
   SYNC_API_KEY: optional,
   /** sync.so webhook signing secret (whsec_...); webhooks are refused without it in production. */
   SYNC_WEBHOOK_SECRET: optional,

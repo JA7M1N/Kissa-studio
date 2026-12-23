@@ -1,4 +1,5 @@
 import "server-only";
+import { track } from "./analytics";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { characters as charactersTable, episodes, members, scriptVersions, series } from "@/db/schema";
@@ -407,7 +408,8 @@ export async function patchBeat(actor: Actor, workspaceId: string, episodeId: st
       })
       .where(eq(episodes.id, ep.id))
       .returning();
-    await audit({ workspaceId, actorId: actor.userId, action: "beat.updated", target: { type: "episode", id: ep.id }, payload: { number: ep.number } }, tx);
+    await audit({ workspaceId, actorId: actor.userId, action: "beat.updated", target: { type: "episode", id: ep.id }, payload: { number: ep.number, from_fix: !!input.from_fix } }, tx);
+    if (input.from_fix) track("beat_fix_accepted", { userId: actor.userId, workspaceId, props: { number: ep.number } });
     return row;
   });
 }

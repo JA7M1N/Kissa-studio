@@ -105,10 +105,10 @@ export function BeatPlanner(props: {
     }
   }
 
-  async function saveBeat(ep: Ep, beat: Beat) {
+  async function saveBeat(ep: Ep, beat: Beat, fromFix = false) {
     const { number: _n, ...rest } = beat;
     void _n;
-    await act(() => apiFetch(`/api/w/${props.slug}/episodes/${ep.id}/beat`, { method: "PATCH", body: JSON.stringify({ beat: rest }) }), "Beat saved");
+    await act(() => apiFetch(`/api/w/${props.slug}/episodes/${ep.id}/beat`, { method: "PATCH", body: JSON.stringify({ beat: rest, ...(fromFix ? { from_fix: true } : {}) }) }), "Beat saved");
   }
 
   async function drop(targetId: string) {
@@ -369,12 +369,18 @@ export function BeatPlanner(props: {
               ))}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setFix(null)}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                void fetch(`/api/w/${props.slug}/analytics`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: "beat_fix_rejected", props: { number: fix?.ep.number } }) }).catch(() => undefined);
+                setFix(null);
+              }}
+            >
               Reject
             </Button>
             <Button
               onClick={async () => {
-                if (fix) await saveBeat(fix.ep, fix.proposed);
+                if (fix) await saveBeat(fix.ep, fix.proposed, true);
                 setFix(null);
               }}
             >

@@ -1,4 +1,5 @@
 import "server-only";
+import { identifyWorkspace } from "./analytics";
 import { PLANS } from "@/lib/billing/plans";
 import { assertSeatAvailable } from "./billing/entitlements";
 import { randomBytes } from "node:crypto";
@@ -98,6 +99,7 @@ export async function createWorkspace(
         },
         tx,
       );
+      identifyWorkspace(ws.id, { plan: "trial", studio_type: input.studio_type ?? null, language: input.primary_language ?? null });
       return ws;
     });
   } catch (err) {

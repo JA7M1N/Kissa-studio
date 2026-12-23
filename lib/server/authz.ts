@@ -13,7 +13,6 @@ import {
 import { AppError } from "./errors";
 import { db as defaultDb, type DB } from "./db";
 import { supabaseServer } from "./supabase";
-import { env } from "./env";
 
 export { can, capabilitiesFor };
 
@@ -109,8 +108,8 @@ export async function actorFor(slug: string) {
   return { ctx, actor: { workspaceId: ctx.workspace.id, userId: ctx.user.id, role: ctx.member.role } };
 }
 
-/** Platform staff (env PLATFORM_ADMIN_EMAILS), for /admin. */
-export function isPlatformAdmin(email: string | null | undefined, list = env().PLATFORM_ADMIN_EMAILS): boolean {
+/** Platform staff (env ADMIN_EMAILS, or the older PLATFORM_ADMIN_EMAILS), for /admin. */
+export function isPlatformAdmin(email: string | null | undefined, list = [process.env.ADMIN_EMAILS, process.env.PLATFORM_ADMIN_EMAILS].filter(Boolean).join(",")): boolean {
   if (!email || !list) return false;
   return list
     .split(",")
@@ -121,6 +120,22 @@ export function isPlatformAdmin(email: string | null | undefined, list = env().P
 
 export async function requirePlatformAdmin(): Promise<User> {
   const user = await requireUser();
-  if (!isPlatformAdmin(user.email)) throw new AppError("FORBIDDEN", "Platform admins only");
+  // 404, not 403: the admin console shouldn't be discoverable.
+  if (!isPlatformAdmin(user.email)) throw new AppError("NOT_FOUND", "Not found");
   return user;
+}
+
+/** For /admin pages: the signed-in admin, or a 404 for everyone else (sign-in first if anonymous). */
+export async function adminPageContext(next = "/admin"): Promise<{ userId: string; email: string }> {
+  const { notFound, redirect } = await import("next/navigation");
+  const session = await getSession();
+  if (!session) return redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!isPlatformAdmin(session.user.email)) return notFound();
+  return { userId: session.user.id, email: session.user.email ?? "" };
+}
+
+/** For /api/admin routes: 404 for non-admins. */
+export async function adminApiContext(): Promise<{ userId: string; email: string }> {
+  const user = await requirePlatformAdmin();
+  return { userId: user.id, email: user.email ?? "" };
 }

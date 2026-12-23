@@ -8,7 +8,19 @@ import { env } from "@/lib/server/env";
 import { sql } from "@/lib/server/db";
 import { JOB_NAMES } from "@/lib/server/jobs";
 import { logger } from "@/lib/log";
+import * as Sentry from "@sentry/node";
+import { withCostContext } from "@/lib/server/cost-context";
 import { handlers, workOptions, type JobContext } from "./registry";
+import { seriesIdForJob } from "./lib/job-context";
+
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.SENTRY_ENVIRONMENT ?? process.env.NODE_ENV,
+    tracesSampleRate: 0,
+    initialScope: { tags: { service: process.env.KISSA_SERVICE ?? "worker" } },
+  });
+}
 
 async function main() {
   const e = env(); // fail fast on bad env
@@ -29,12 +41,19 @@ async function main() {
         },
       };
       const started = Date.now();
+      const seriesId = await seriesIdForJob(job.data).catch(() => null);
       try {
-        const result = await handler(job as never, ctx);
+        // LLM and TTS cost rows written during the job carry its series_id.
+        const result = await withCostContext({ seriesId }, () => handler(job as never, ctx));
         logger.info({ job: name, jobId: job.id, ms: Date.now() - started }, "job completed");
         return result;
       } catch (err) {
         logger.error({ err, job: name, jobId: job.id }, "job failed");
+        Sentry.withScope((scope) => {
+          scope.setTag("job", name);
+          scope.setContext("job", { id: job.id, seriesId });
+          Sentry.captureException(err);
+        });
         throw err;
       }
     });
@@ -45,10 +64,13 @@ async function main() {
   // Included minutes expire at period end (Prompt 17): hourly sweep.
   await boss.schedule("credits.expire", "5 * * * *", {}, { tz: "UTC" });
   await boss.schedule("public.purge", "20 * * * *", {}, { tz: "UTC" });
+  // Founder digest (Prompt 19): daily at 09:00 IST.
+  await boss.schedule("admin.digest", "30 3 * * *", {}, { tz: "UTC" });
 
   const shutdown = async (signal: string) => {
     logger.info({ signal }, "worker shutting down");
     await boss.stop({ graceful: true, timeout: 20_000 });
+    await Sentry.flush(2000).catch(() => undefined);
     await sql().end({ timeout: 5 });
     process.exit(0);
   };
