@@ -296,7 +296,7 @@ export async function runDub(job: DubJobData, deps: DubDeps) {
       .set({ status: "done", cost_paise: cost, output_asset_id: outputId, finished_at: new Date(), logs: { mode, lines: logs, warnings, total_ms: totalMs, credits_ms: totalMs } })
       .where(eq(dubJobs.id, dubRow.id));
     if (loc.status !== "delivered") await database.update(localizations).set({ status: "qa" }).where(eq(localizations.id, loc.id));
-    await audit({ workspaceId: job.workspaceId, actorId: job.userId, action: "dub.completed", target: { type: "dub_job", id: dubRow.id }, payload: { episode: ep.number, language: lang, cost_paise: cost, mode } }, database);
+    await audit({ workspaceId: job.workspaceId, actorId: job.userId, action: "dub.completed", target: { type: "dub_job", id: dubRow.id }, payload: { episode: ep.number, language: lang, cost_paise: cost, mode, minutes: Math.round(totalMs / 600) / 100 } }, database);
     await progress(100);
     return { dub_job_id: dubRow.id, output_asset_id: outputId, cost_paise: cost, mode, flagged: logs.filter((l) => l.flags.length).length };
   } catch (err) {

@@ -498,6 +498,8 @@ export const translatedLines = pgTable(
     status: lineStatusEnum("status").notNull().default("draft"),
     flags: text("flags").array().notNull().default(sql`'{}'::text[]`),
     notes: text("notes"),
+    /** Set when a person changes the machine translation (for "accepted unedited" KPIs). */
+    edited_at: ts("edited_at"),
   },
   (t) => [
     index("translated_lines_localization_idx").on(t.localization_id),
@@ -714,8 +716,10 @@ export const llmCalls = pgTable(
     latency_ms: integer("latency_ms").notNull().default(0),
     status: llmCallStatusEnum("status").notNull(),
     error: text("error"),
+    /** For cost per series (set from the request or the job's series). */
+    series_id: uuid("series_id"),
   },
-  (t) => [index("llm_calls_workspace_created_idx").on(t.workspace_id, t.created_at)],
+  (t) => [index("llm_calls_workspace_created_idx").on(t.workspace_id, t.created_at), index("llm_calls_series_idx").on(t.series_id)],
 );
 
 /** Every TTS / voice-clone vendor call, for cost and debugging. */
@@ -735,8 +739,9 @@ export const ttsCalls = pgTable(
     latency_ms: integer("latency_ms").notNull().default(0),
     status: llmCallStatusEnum("status").notNull(),
     error: text("error"),
+    series_id: uuid("series_id"),
   },
-  (t) => [index("tts_calls_workspace_created_idx").on(t.workspace_id, t.created_at)],
+  (t) => [index("tts_calls_workspace_created_idx").on(t.workspace_id, t.created_at), index("tts_calls_series_idx").on(t.series_id)],
 );
 
 export const creditLedger = pgTable(

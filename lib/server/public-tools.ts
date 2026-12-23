@@ -1,4 +1,5 @@
 import "server-only";
+import { track } from "./analytics";
 import { createHash } from "node:crypto";
 import { and, desc, eq, gt, isNull, lt, or, sql, count } from "drizzle-orm";
 import { z } from "zod";
@@ -100,6 +101,7 @@ export async function runHookCheck(
       result: out,
     })
     .returning({ id: publicUsage.id });
+  track("hookcheck_used", { distinctId: `device:${meta.deviceId}`, props: { language: input.language, episode_number: input.episode_number, hook_score: out.hook.score, cliffhanger_score: out.cliffhanger.score } });
   return { ...out, id: row.id, remaining: Math.max(0, HOOKCHECK_DAILY_LIMIT - used - 1) };
 }
 

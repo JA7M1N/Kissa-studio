@@ -1,4 +1,5 @@
 import "server-only";
+import { currentSeriesId } from "../cost-context";
 import { ttsCalls } from "@/db/schema";
 import { db as defaultDb, type DB } from "../db";
 import { env } from "../env";
@@ -56,6 +57,7 @@ export async function synthesizeLogged(
       duration_ms: r.durationMs,
       latency_ms: Date.now() - started,
       status: "ok",
+      series_id: currentSeriesId(),
     });
     return r;
   } catch (err) {
@@ -70,6 +72,7 @@ export async function synthesizeLogged(
       latency_ms: Date.now() - started,
       status: "error",
       error: String(err).slice(0, 300),
+      series_id: currentSeriesId(),
     });
     throw err;
   }

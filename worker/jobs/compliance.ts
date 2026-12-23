@@ -28,3 +28,9 @@ export async function publicPurge() {
   const { purgePublicText } = await import("@/lib/server/public-tools");
   return { purged: await purgePublicText() };
 }
+
+/** Cron (daily 09:00 IST): founder digest email. */
+export async function adminDigest() {
+  const { sendDigest } = await import("@/lib/server/admin");
+  return sendDigest();
+}

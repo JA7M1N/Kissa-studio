@@ -1,4 +1,5 @@
 import "server-only";
+import { currentSeriesId } from "../cost-context";
 import type { z } from "zod";
 import type { WorkspaceSettings } from "@/db/schema";
 import { nfc } from "@/lib/text";
@@ -24,6 +25,7 @@ export interface LlmCallLog {
   latency_ms: number;
   status: "ok" | "error" | "fallback";
   error: string | null;
+  series_id?: string | null;
 }
 
 /** Persistence the gateway needs. The default implementation is Postgres (store.ts). */
@@ -108,6 +110,7 @@ export function createGateway(deps: GatewayDeps) {
         latency_ms: result?.latencyMs ?? Date.now() - startedAt,
         status,
         error: error ? errorMessage(error) : null,
+        series_id: req.seriesId ?? currentSeriesId(),
       });
     } catch (err) {
       deps.onError?.(err, { where: "llm_calls.log" });

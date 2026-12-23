@@ -6,6 +6,7 @@ import { WorkspaceSwitcher } from "@/components/app/workspace-switcher";
 import { Button } from "@/components/ui/button";
 import { NotificationsBell } from "@/components/app/notifications-bell";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
+import { PostHogIdentify } from "@/components/app/posthog-identify";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function WorkspaceLayout({
   ];
   return (
     <div className="min-h-screen">
+      <PostHogIdentify userId={user.id} workspaceId={workspace.id} plan={workspace.plan} />
       <header className="flex h-14 items-center gap-4 border-b px-4">
         <Link href={`/w/${slug}`} className="text-sm font-bold tracking-tight">Kissa</Link>
         <WorkspaceSwitcher current={{ slug, name: workspace.name }} workspaces={workspaces} />

@@ -67,7 +67,12 @@ export const generatedBatchSchema = z.object({
 
 export const generateBeatsInput = z.object({ episode_count: z.number().int().min(1).max(120).optional() });
 export const fixBeatInput = z.object({ instruction: z.string().trim().max(1000).optional() });
-export const patchBeatInput = z.object({ beat: beatSchema.omit({ number: true }), title: z.string().trim().max(120).optional() });
+export const patchBeatInput = z.object({
+  beat: beatSchema.omit({ number: true }),
+  title: z.string().trim().max(120).optional(),
+  /** Set when the user accepted an AI-proposed fix (analytics only). */
+  from_fix: z.boolean().optional(),
+});
 export const reorderInput = z.object({ order: z.array(z.uuid()).min(1) });
 export const assignInput = z.object({ episode_ids: z.array(z.uuid()).min(1), assignee_id: z.uuid().nullable() });
 export const paywallInput = z.object({ paywall_episode: z.number().int().min(8).max(12) });
