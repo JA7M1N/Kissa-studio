@@ -34,3 +34,17 @@ export async function adminDigest() {
   const { sendDigest } = await import("@/lib/server/admin");
   return sendDigest();
 }
+
+/** Owner-requested ZIP of all workspace data (Prompt 20). */
+export async function workspaceExport(job: Job<{ workspaceId: string; userId: string }>, ctx: JobContext) {
+  const { exportWorkspaceData } = await import("@/lib/server/workspace-lifecycle");
+  return exportWorkspaceData(job.data, { onProgress: (p) => ctx.progress(p) });
+}
+
+/** Cron (daily): hard-delete workspaces 30 days after the owner deleted them; prune rate-limit windows. */
+export async function workspacePurge() {
+  const { purgeDeletedWorkspaces } = await import("@/lib/server/workspace-lifecycle");
+  const { pruneRateLimits } = await import("@/lib/server/rate-limit");
+  await pruneRateLimits();
+  return purgeDeletedWorkspaces();
+}

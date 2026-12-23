@@ -3,7 +3,7 @@ import { identifyWorkspace } from "./analytics";
 import { PLANS } from "@/lib/billing/plans";
 import { assertSeatAvailable } from "./billing/entitlements";
 import { randomBytes } from "node:crypto";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { creditLedger, invites, members, workspaces } from "@/db/schema";
 import type { Invite, Workspace } from "@/db/types";
@@ -113,7 +113,7 @@ export async function listWorkspacesForUser(userId: string, database: DB = defau
     .select({ id: workspaces.id, name: workspaces.name, slug: workspaces.slug, role: members.role })
     .from(members)
     .innerJoin(workspaces, eq(members.workspace_id, workspaces.id))
-    .where(eq(members.user_id, userId))
+    .where(and(eq(members.user_id, userId), isNull(workspaces.deleted_at)))
     .orderBy(asc(workspaces.name));
 }
 

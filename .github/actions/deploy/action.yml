@@ -1,0 +1,41 @@
+name: Deploy Kissa Studio
+description: Run migrations, then deploy workers (Fly.io) and web (Vercel) for one environment.
+inputs:
+  target: { description: "staging or production", required: true }
+  database-url: { required: true }
+  vercel-token: { required: true }
+  vercel-org-id: { required: true }
+  vercel-project-id: { required: true }
+  fly-api-token: { required: true }
+  fly-app: { required: true }
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # 1. Migrations first: every migration must be backwards compatible with the running code.
+    - run: pnpm db:migrate
+      shell: bash
+      env:
+        DATABASE_URL: ${{ inputs.database-url }}
+    # 2. Workers (both process groups) from docker/worker.Dockerfile.
+    - uses: superfly/flyctl-actions/setup-flyctl@master
+    - run: flyctl deploy --app "${{ inputs.fly-app }}" --remote-only --strategy rolling
+      shell: bash
+      env:
+        FLY_API_TOKEN: ${{ inputs.fly-api-token }}
+    # 3. Web on Vercel (bom1). Env vars live in the Vercel project, per environment.
+    - run: |
+        npx --yes vercel@latest pull --yes --environment=${{ inputs.target == 'production' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
+        npx --yes vercel@latest build ${{ inputs.target == 'production' && '--prod' || '' }} --token="$VERCEL_TOKEN"
+        npx --yes vercel@latest deploy --prebuilt ${{ inputs.target == 'production' && '--prod' || '' }} --token="$VERCEL_TOKEN"
+      shell: bash
+      env:
+        VERCEL_TOKEN: ${{ inputs.vercel-token }}
+        VERCEL_ORG_ID: ${{ inputs.vercel-org-id }}
+        VERCEL_PROJECT_ID: ${{ inputs.vercel-project-id }}

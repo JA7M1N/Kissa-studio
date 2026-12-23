@@ -12,4 +12,9 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm exec playwright install --with-deps chromium
 COPY . .
 ENV NODE_ENV=production
+# /healthz on HEALTH_PORT (worker/health-server.ts). WORKER_GROUP picks jobs or media.
+ENV HEALTH_PORT=8080
+EXPOSE 8080
+# pg-boss stops gracefully on SIGTERM (20 s); give the platform a little longer.
+STOPSIGNAL SIGTERM
 CMD ["pnpm", "worker:start"]

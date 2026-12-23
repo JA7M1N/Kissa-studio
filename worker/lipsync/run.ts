@@ -136,8 +136,8 @@ export async function submitSegments(
       await store.put(`${base}.mp4`, await readFile(vOut), "video/mp4");
       await store.put(`${base}.wav`, await readFile(aOut), "audio/wav");
       const gen = await deps.provider.submit({
-        videoUrl: await store.presignGet(`${base}.mp4`, 6 * 3600),
-        audioUrl: await store.presignGet(`${base}.wav`, 6 * 3600),
+        videoUrl: await store.presignGet(`${base}.mp4`, 3600),
+        audioUrl: await store.presignGet(`${base}.wav`, 3600),
         model: logs.model,
         webhookUrl: deps.webhookUrl,
         idempotencyKey: `${row.id}-${s.index}`,

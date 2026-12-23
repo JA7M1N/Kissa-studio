@@ -17,6 +17,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   real,
   text,
   timestamp,
@@ -147,6 +148,9 @@ export const workspaces = pgTable("workspaces", {
   trial_ends_at: ts("trial_ends_at").default(sql`now() + interval '14 days'`),
   /** Invoice details: {name, address, state (2-digit GST state code), email}. */
   billing: jsonb("billing").$type<WorkspaceBilling>().notNull().default({}),
+  /** Owner asked to delete: hidden at once, hard-deleted (DB rows + storage) after purge_after. */
+  deleted_at: ts("deleted_at"),
+  purge_after: ts("purge_after"),
 });
 
 export type WorkspaceBilling = { name?: string; address?: string; state?: string; email?: string };
@@ -842,6 +846,17 @@ export const publicUsage = pgTable(
     index("public_usage_ip_idx").on(t.tool, t.ip_hash, t.created_at),
     index("public_usage_device_idx").on(t.tool, t.device_id, t.created_at),
   ],
+);
+
+/** Fixed-window counters for rate limits (AI endpoints per user and per workspace). */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    window_start: ts("window_start").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.window_start] })],
 );
 
 /** Demo requests from the landing page. */

@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Fail on high or critical advisories in production dependencies (Prompt 20).
+      - run: pnpm audit --prod --audit-level high
       - run: pnpm lint
       - run: pnpm typecheck
       # Chromium for the PDF export smoke test (tests/unit/pdf-export.test.ts)

@@ -5,6 +5,7 @@ import { formatInr } from "@/lib/billing/plans";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WorkspaceControls } from "./workspace-controls";
+import { RestoreButton } from "./restore-button";
 
 export default async function AdminWorkspace({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,6 +17,12 @@ export default async function AdminWorkspace({ params }: { params: Promise<{ id:
       <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
         Read-only view. This visit is recorded in the workspace&apos;s audit log.
       </div>
+      {ws.deleted_at && (
+        <div className="flex items-center justify-between rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900">
+          <span>Deleted by the owner on {ws.deleted_at.toLocaleDateString("en-IN")}. Permanently purged on {ws.purge_after?.toLocaleDateString("en-IN")}.</span>
+          <RestoreButton id={ws.id} />
+        </div>
+      )}
       <div>
         <h1 className="text-2xl font-semibold">{ws.name}</h1>
         <p className="text-sm text-muted-foreground">

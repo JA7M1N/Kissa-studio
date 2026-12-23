@@ -258,3 +258,13 @@ Env: `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_HASH_SALT
 - **Daily digest** (`admin.digest`, 09:00 IST) to `FOUNDER_EMAIL`: sign-ups, paid conversions, failed jobs, AI spend vs revenue, open takedowns.
 
 Env: `ADMIN_EMAILS`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_SENTRY_DSN`, optional `AXIOM_TOKEN` + `AXIOM_DATASET` or `BETTERSTACK_SOURCE_TOKEN` + `BETTERSTACK_INGEST_HOST`.
+
+### Deployment and hardening (prompt 20)
+
+- Deploy: `docs/deployment.md` (Vercel `bom1` for web, Fly.io `bom` for workers with `jobs` and `media` process groups, CI-gated migrations with a manual production approval). The deploy and weekly restore-test workflows do nothing until the repository variable `DEPLOY_ENABLED` is `true` and the environment secrets exist.
+- Operations: `docs/runbook.md` (deploy, rollback, key rotation, vendor outage, takedown on-call, restore, incident template). Launch gates: `docs/launch-checklist.md`. Vendors and data flows: `docs/subprocessors.md`.
+- Security: CSP and other headers in `lib/security-headers.ts`; AI rate limits per user and workspace (`lib/server/rate-limit.ts`, on every AI job and synchronous AI call); signed URLs capped at 1 hour; `pnpm audit --prod --audit-level high` in CI; `tests/unit/route-auth.test.ts` fails if an API route skips `handler()` or auth without being on the public allowlist.
+- Data: owners export everything as a ZIP and delete the workspace at `/w/:slug/settings/data`. Deleted workspaces are hidden at once (app and RLS), restorable by staff from `/admin/workspaces/:id`, and hard-deleted with their files by the daily `workspace.purge` job 30 days later.
+- Backups: `scripts/restore-test.sh` (dump, restore into a scratch DB, compare counts, migrations, RLS and policies).
+- Legal pages `/terms`, `/privacy`, `/ai-disclosure` are marked DRAFT FOR LEGAL REVIEW and set to noindex.
+- Load tests: `loadtest/` (k6; 50 editors, 20 dub jobs). Not yet run against staging.
