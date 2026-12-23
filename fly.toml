@@ -1,0 +1,44 @@
+# Workers on Fly.io, Mumbai (bom). Deployed by .github/workflows/deploy.yml.
+# One app per environment: kissa-worker-staging and kissa-worker (production);
+# deploy with `fly deploy --app <name>`. Secrets come from `fly secrets set`, never this file.
+app = "kissa-worker"
+primary_region = "bom"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[build]
+  dockerfile = "docker/worker.Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  HEALTH_PORT = "8080"
+
+# Two process groups from the same image.
+[processes]
+  jobs = "env WORKER_GROUP=jobs KISSA_SERVICE=worker-jobs pnpm worker:start"
+  media = "env WORKER_GROUP=media KISSA_SERVICE=worker-media pnpm worker:start"
+
+[[vm]]
+  processes = ["jobs"]
+  size = "shared-cpu-2x"
+  memory = "2gb"
+
+[[vm]]
+  processes = ["media"]
+  size = "performance-2x"
+  memory = "8gb"
+
+# Health check without a public service: workers take no inbound traffic.
+[checks]
+  [checks.healthz]
+    type = "http"
+    port = 8080
+    path = "/healthz"
+    method = "GET"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "60s"
+    processes = ["jobs", "media"]
+
+# Fly has no built-in queue-depth autoscaling. Scale by hand (`fly scale count media=3`)
+# or with the queue-depth check in docs/runbook.md.

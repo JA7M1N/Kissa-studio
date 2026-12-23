@@ -4,9 +4,10 @@ import { env } from "./env";
 import { sql } from "./db";
 import { logger } from "./logger";
 import { AppError } from "./errors";
+import { assertAiRateLimit } from "./rate-limit";
 
 /** All job names in one place so producers and the worker agree. */
-export const JOB_NAMES = ["health.ping", "bible.generate", "style.ingest", "style.revoke", "beats.generate", "beats.score", "script.draft", "script.batch", "eval.episode", "eval.series", "export.run", "loc.translate", "loc.srt", "voice.profiles", "voice.sample", "media.probe", "dub.episode", "lipsync.segments", "lipsync.poll", "lipsync.splice", "loc.package", "takedown.escalate", "billing.invoice", "credits.expire", "public.purge", "admin.digest"] as const;
+export const JOB_NAMES = ["health.ping", "bible.generate", "style.ingest", "style.revoke", "beats.generate", "beats.score", "script.draft", "script.batch", "eval.episode", "eval.series", "export.run", "loc.translate", "loc.srt", "voice.profiles", "voice.sample", "media.probe", "dub.episode", "lipsync.segments", "lipsync.poll", "lipsync.splice", "loc.package", "takedown.escalate", "billing.invoice", "credits.expire", "public.purge", "admin.digest", "workspace.export", "workspace.purge"] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
 export type JobState = "created" | "retry" | "active" | "completed" | "cancelled" | "failed";
@@ -40,12 +41,19 @@ export function boss(): Promise<PgBoss> {
   return g.__kissaBoss;
 }
 
+/** Jobs that call an LLM or TTS vendor on a user's behalf: rate-limited per user and workspace. */
+export const AI_JOBS: readonly JobName[] = ["bible.generate", "beats.generate", "beats.score", "script.draft", "script.batch", "eval.episode", "eval.series", "export.run", "loc.translate", "voice.profiles", "voice.sample", "dub.episode", "lipsync.segments", "style.ingest"];
+
 export async function enqueue<T extends object>(
   name: JobName,
   payload: T,
   opts: SendOptions & { dedupeKey?: string } = {},
 ): Promise<string> {
   const { dedupeKey, ...sendOpts } = opts;
+  if (AI_JOBS.includes(name)) {
+    const p = payload as { userId?: string; workspaceId?: string };
+    await assertAiRateLimit({ userId: p.userId, workspaceId: p.workspaceId });
+  }
   const b = await boss();
   if (dedupeKey) {
     const running = await sql()<{ id: string }[]>`

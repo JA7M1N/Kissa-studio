@@ -188,6 +188,9 @@ export async function Landing({ locale, calLink }: { locale: Locale; calLink?: s
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-8 text-sm text-muted-foreground">
         <span>© Kissa Studio. {t("footer")}</span>
         <Link className="underline underline-offset-4" href="/report">{t("report")}</Link>
+        <Link className="underline underline-offset-4" href="/terms" lang="en">Terms</Link>
+        <Link className="underline underline-offset-4" href="/privacy" lang="en">Privacy</Link>
+        <Link className="underline underline-offset-4" href="/ai-disclosure" lang="en">AI disclosure</Link>
         <Link className="underline underline-offset-4" href={locale === "hi" ? "/" : "/hi"} lang={locale === "hi" ? "en" : "hi"}>
           {locale === "hi" ? t("englishVersion") : t("hindiVersion")}
         </Link>

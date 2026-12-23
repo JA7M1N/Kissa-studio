@@ -31,6 +31,7 @@ export default async function WorkspaceLayout({
     { href: `/w/${slug}/settings/members`, label: t("members"), show: can(member, "manage_members") },
     { href: `/w/${slug}/settings/audit`, label: t("audit"), show: can(member, "view_audit") },
     { href: `/w/${slug}/settings/billing`, label: t("billing"), show: can(member, "manage_billing") },
+    { href: `/w/${slug}/settings/data`, label: t("data"), show: member.role === "owner" },
   ];
   return (
     <div className="min-h-screen">

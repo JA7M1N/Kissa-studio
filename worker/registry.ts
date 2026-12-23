@@ -8,7 +8,7 @@ import { locSrt, locTranslate } from "./jobs/loc";
 import { voiceProfiles, voiceSample } from "./jobs/voices";
 import { dubEpisode, mediaProbe } from "./jobs/dub";
 import { lipsyncPoll, lipsyncSegments, lipsyncSplice } from "./jobs/lipsync";
-import { adminDigest, billingInvoice, creditsExpire, locPackage, publicPurge, takedownEscalate } from "./jobs/compliance";
+import { adminDigest, billingInvoice, creditsExpire, locPackage, publicPurge, takedownEscalate, workspaceExport, workspacePurge } from "./jobs/compliance";
 import { evalEpisode, evalSeries } from "./jobs/eval";
 import { scriptBatch, scriptDraft } from "./jobs/scripts";
 import { styleIngest, styleRevoke } from "./jobs/style";
@@ -53,4 +53,6 @@ export const handlers: Record<JobName, JobHandler<never>> = {
   "credits.expire": creditsExpire,
   "public.purge": publicPurge,
   "admin.digest": adminDigest,
+  "workspace.export": workspaceExport,
+  "workspace.purge": workspacePurge,
 };

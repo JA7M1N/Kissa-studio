@@ -22,6 +22,12 @@ export interface ObjectStorage {
   delete(key: string): Promise<void>;
 }
 
+/** Signed URLs never live longer than an hour (Prompt 20 security rule). */
+export const MAX_SIGNED_URL_SECONDS = 3600;
+export function clampTtl(ttl: number): number {
+  return Math.max(1, Math.min(MAX_SIGNED_URL_SECONDS, Math.floor(ttl)));
+}
+
 export function r2Storage(cfg = env()): ObjectStorage {
   const client = new S3Client({
     region: "auto",
@@ -32,7 +38,7 @@ export function r2Storage(cfg = env()): ObjectStorage {
   return {
     presignPut: (key, mime, bytes, ttl = 900) =>
       getSignedUrl(client, new PutObjectCommand({ Bucket, Key: key, ContentType: mime, ContentLength: bytes }), {
-        expiresIn: ttl,
+        expiresIn: clampTtl(ttl),
       }),
     presignGet: (key, ttl = 900, downloadName) =>
       getSignedUrl(
@@ -44,7 +50,7 @@ export function r2Storage(cfg = env()): ObjectStorage {
             ? `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}`
             : undefined,
         }),
-        { expiresIn: ttl },
+        { expiresIn: clampTtl(ttl) },
       ),
     async get(key) {
       const res = await client.send(new GetObjectCommand({ Bucket, Key: key }));

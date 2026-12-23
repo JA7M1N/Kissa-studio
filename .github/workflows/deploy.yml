@@ -1,0 +1,57 @@
+name: Deploy
+
+# Staging deploys on every push to main after CI passes; production waits for a
+# manual approval on the "production" GitHub environment (Settings → Environments →
+# production → Required reviewers). Nothing runs until the repository variable
+# DEPLOY_ENABLED is "true", so the workflow is safe to merge before secrets exist.
+# Each environment holds its own secrets: DATABASE_URL (direct, not the pooler, for
+# migrations), VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, FLY_API_TOKEN, FLY_APP.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: ./.github/actions/deploy
+        with:
+          target: staging
+          database-url: ${{ secrets.DATABASE_URL }}
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          fly-api-token: ${{ secrets.FLY_API_TOKEN }}
+          fly-app: ${{ secrets.FLY_APP }}
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment = the manual approval gate for migrations + deploy.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: ./.github/actions/deploy
+        with:
+          target: production
+          database-url: ${{ secrets.DATABASE_URL }}
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          fly-api-token: ${{ secrets.FLY_API_TOKEN }}
+          fly-app: ${{ secrets.FLY_APP }}

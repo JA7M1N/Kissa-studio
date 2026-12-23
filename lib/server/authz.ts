@@ -86,7 +86,8 @@ export interface WorkspaceContext {
 export async function workspaceContext(slug: string, database: DB = defaultDb()): Promise<WorkspaceContext> {
   const user = await requireUser();
   const [ws] = await database.select().from(workspaces).where(eq(workspaces.slug, slug)).limit(1);
-  if (!ws) throw new AppError("NOT_FOUND", "Workspace not found");
+  // Workspaces scheduled for deletion are gone for everyone but platform staff.
+  if (!ws || ws.deleted_at) throw new AppError("NOT_FOUND", "Workspace not found");
   const member = await getMembership(ws.id, user.id, database);
   if (!member) throw new AppError("NOT_FOUND", "Workspace not found");
   return { user, workspace: ws, member, capabilities: capabilitiesFor(member.role) };
